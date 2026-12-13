@@ -11,6 +11,8 @@
       "Bash(git commit -n *)",
       "Bash(HK=0 *)",
       "Bash(* HK=0 *)",
+      "Bash(gh)",
+      "Bash(gh *)",
       "Edit(/.git/hooks/**)",
       "Read(./.env)",
       "Read(./.env.*)"

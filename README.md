@@ -51,8 +51,21 @@ Instructions for agents are in `CLAUDE.md`. `.claude/settings.json` sets up Clau
 
 - **Sandbox.** Bash commands run in Claude Code's sandbox. They can write only inside the repository and the tool caches the file lists, and they cannot retry outside the sandbox. Local ports are allowed, so an agent can run the dev server.
 - **Network.** The npm registry and GitHub are pre-approved. Other hosts are decided by your permission mode. To block every host outside the list, set `sandbox.network.strictAllowlist: true` in your user settings: a repository cannot turn it on, and with it on, the allowlist must also live in your user settings.
-- **Denied actions.** `git push`, bypassing hooks (`--no-verify`, `HK=0`), editing `.git/hooks` and reading `.env` files.
+- **Denied actions.** `git push`, bypassing hooks (`--no-verify`, `HK=0`), editing `.git/hooks`, reading `.env` files and `gh`.
 - **Telemetry.** Astro telemetry is off for agent sessions.
+
+### GitHub access for agents
+
+Agents reach GitHub through the [GitHub MCP server](https://github.com/github/github-mcp-server), not `gh`: on macOS, `gh` fails TLS verification inside the sandbox. The server runs outside the Bash sandbox, so it needs no sandbox exceptions.
+
+Each developer adds it in the local scope (stored outside the repository) with a fine-grained personal access token that is read-only and limited to this repository. Run this in your own terminal, so the token stays out of agent transcripts:
+
+```sh
+claude mcp add --scope local --transport http github https://api.githubcopilot.com/mcp/ \
+  -H "Authorization: Bearer <token>" \
+  -H "X-MCP-Toolsets: repos,pull_requests" \
+  -H "X-MCP-Readonly: true"
+```
 
 ## License
 

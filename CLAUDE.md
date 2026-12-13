@@ -45,6 +45,10 @@ Rules:
 
 The sandbox cannot write `.claude/settings.json`, so a commit fails while that file has unstaged changes: `pre-commit` cannot stash them. Ask the human to commit or stash that change.
 
+## GitHub
+
+Use the GitHub MCP server (`mcp__github__*` tools) for anything on GitHub. `gh` is denied: inside the sandbox it fails TLS verification on macOS. The server is read-only. If its tools are missing, tell the human that the server is not set up (see `README.md`).
+
 ## Astro documentation
 
 Full documentation: https://docs.astro.build
