@@ -1,0 +1,73 @@
+# simakov.dev
+
+Aleksandr Simakov's personal site: a static Astro 7 site. The repository is public: never commit secrets, private notes or client data. Private planning lives in `.scratch/`, which is git-ignored.
+
+## Toolchain
+
+- `mise.toml` pins every tool: node, bun, hk, betterleaks. Do not install other versions globally.
+- TypeScript stays on 6: `astro check` does not support TypeScript 7 yet. Do not upgrade it.
+- Package manager: bun. Use `bun install`, `bun add`, `bun run`. Never use npm, pnpm or yarn, and never create another lockfile.
+
+## Commands
+
+| Command         | What it does                                                    |
+| --------------- | --------------------------------------------------------------- |
+| `bun run dev`   | Dev server at `localhost:4321`                                  |
+| `bun run build` | Production build to `dist/`                                     |
+| `bun run check` | `hk check`: every check, read-only (the same set as `pre-push`) |
+| `bun run fix`   | `hk fix`: apply formatter and linter fixes                      |
+
+When starting the dev server, use background mode:
+
+```sh
+bun run astro dev --background
+```
+
+Manage the background server with `bun run astro dev stop`, `bun run astro dev status` and `bun run astro dev logs`.
+
+## Checks and git
+
+hk (`hk.pkl`) runs the checks as git hooks:
+
+- `pre-commit`, on staged files: oxfmt and `oxlint --fix` (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on the staged lines.
+- `commit-msg`: commitlint, Conventional Commits.
+- `pre-push`, on the pushed range: oxfmt, oxlint, `astro check`, knip, `astro build`, betterleaks on every pushed commit.
+
+Rules:
+
+- Before reporting work as done, run `bun run check`; it must pass.
+- When a hook fails, fix the cause. Never bypass hooks (`--no-verify`, `-n`, `HK=0`) and never edit `.git/hooks`.
+- Commit with Conventional Commits messages. Never push: the human pushes.
+
+## Sandbox
+
+`.claude/settings.json` runs Bash in Claude Code's sandbox: writes only inside the repository and the tool caches it lists, local ports allowed for the dev server, network pre-approved for the npm registry and GitHub, no unsandboxed retries. If a command fails on a sandbox restriction, report which restriction it hit. Do not work around it and do not edit the sandbox settings.
+
+The sandbox cannot write `.claude/settings.json`, so a commit fails while that file has unstaged changes: `pre-commit` cannot stash them. Ask the human to commit or stash that change.
+
+## Astro documentation
+
+Full documentation: https://docs.astro.build
+
+Consult these guides before working on related tasks:
+
+- [Adding pages, dynamic routes, or middleware](https://docs.astro.build/en/guides/routing/)
+- [Working with Astro components](https://docs.astro.build/en/basics/astro-components/)
+- [Using React, Vue, Svelte, or other framework components](https://docs.astro.build/en/guides/framework-components/)
+- [Adding or managing content](https://docs.astro.build/en/guides/content-collections/)
+- [Adding styles or using Tailwind](https://docs.astro.build/en/guides/styling/)
+- [Supporting multiple languages](https://docs.astro.build/en/guides/internationalization/)
+
+## Agent skills
+
+### Issue tracker
+
+Issues live as local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default triage roles (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`), plus a terminal `done`, recorded as the `Status:` line of each issue file. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "env": {
+    "ASTRO_TELEMETRY_DISABLED": "1"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(git push *)",
+      "Bash(git push)",
+      "Bash(* --no-verify*)",
+      "Bash(git commit -n *)",
+      "Bash(HK=0 *)",
+      "Bash(* HK=0 *)",
+      "Edit(/.git/hooks/**)",
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "sandbox": {
+    "enabled": true,
+    "autoAllowBashIfSandboxed": true,
+    "allowUnsandboxedCommands": false,
+    "network": {
+      "allowLocalBinding": true,
+      "allowedDomains": [
+        "registry.npmjs.org",
+        "github.com",
+        "*.githubusercontent.com"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.local/state/hk",
+        "~/Library/Caches/hk",
+        "~/.local/state/mise",
+        "~/Library/Caches/mise",
+        "~/.bun/install/cache",
+        "~/Library/Caches/bun"
+      ]
+    }
+  }
+}
