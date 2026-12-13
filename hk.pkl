@@ -1,0 +1,78 @@
+amends "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Config.pkl"
+import "package://github.com/jdx/hk/releases/download/v2.14.0/hk@2.14.0#/Builtins.pkl"
+// Using a coding agent? See https://hk.jdx.dev/agents
+
+// The builtin oxfmt glob has no .astro; .oxfmtrc.json turns Astro formatting on.
+local oxfmt = (Builtins.oxfmt) {
+  glob = super.glob as List<String> + List("**/*.astro")
+}
+
+// Types in .astro and TS files. `astro check` takes no file list: it checks the
+// whole project whenever a matching file is selected.
+local typecheck = new Step {
+  glob = List("**/*.astro", "**/*.ts", "**/*.tsx", "**/*.mts", "**/*.cts", "**/*.mjs", "**/*.js", "tsconfig.json")
+  check = "astro check"
+  // Check the code after the formatter and linter fixes, not while they write.
+  depends = List("oxfmt", "ox_lint")
+}
+
+// Whole-site production build: catches what type and lint checks cannot.
+local build = new Step {
+  glob = List("src/**", "public/**", "astro.config.mjs", "package.json", "bun.lock")
+  check = "astro build"
+}
+
+// Fast steps on the selected files; safe on every commit.
+local fast = new Mapping<String, Step> {
+  ["oxfmt"] = oxfmt
+  ["ox_lint"] = Builtins.ox_lint
+}
+
+// The full set for pre-push and `hk check`. knip and the build are project-wide
+// and too slow for every commit.
+local full = new Mapping<String, Step> {
+  ...fast
+  ["typecheck"] = typecheck
+  ["knip"] = Builtins.knip
+  ["build"] = build
+}
+
+hooks {
+  ["pre-commit"] {
+    fix = true
+    stash = "git"
+    steps {
+      ...fast
+      // Whole-project type check, but only when a typed file is staged.
+      ["typecheck"] = typecheck
+      // Scan only the lines being committed, not the whole working tree.
+      ["betterleaks"] = (Builtins.betterleaks) { scan = "staged" }
+    }
+  }
+  ["commit-msg"] {
+    steps {
+      ["commitlint"] {
+        check = "commitlint --edit {{commit_msg_file}}"
+      }
+    }
+  }
+  ["pre-push"] {
+    steps {
+      ...full
+      // Scan every pushed commit, so a secret removed by a later commit still fails.
+      ["betterleaks"] = (Builtins.betterleaks) { scan = "commits" }
+    }
+  }
+  // `hk check` / `bun run check`: the pre-push set, read-only.
+  ["check"] {
+    steps {
+      ...full
+      ["betterleaks"] = Builtins.betterleaks
+    }
+  }
+  // `hk fix` / `bun run fix`: apply formatter and linter fixes.
+  ["fix"] {
+    fix = true
+    steps = fast
+  }
+}
