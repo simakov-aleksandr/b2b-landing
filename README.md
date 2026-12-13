@@ -1,0 +1,59 @@
+# simakov.dev
+
+Source of [simakov.dev](https://simakov.dev), Aleksandr Simakov's personal site. A static site built with [Astro](https://astro.build).
+
+## Setup
+
+You need [mise](https://mise.jdx.dev). It installs every other tool at the version pinned in `mise.toml`.
+
+```sh
+mise install            # node, bun, hk, betterleaks
+bun install             # project dependencies
+mise x -- hk install --mise   # git hooks, run through mise
+```
+
+## Commands
+
+| Command           | What it does                                                    |
+| ----------------- | --------------------------------------------------------------- |
+| `bun run dev`     | Dev server at `localhost:4321`                                  |
+| `bun run build`   | Production build to `dist/`                                     |
+| `bun run preview` | Serve the build locally                                         |
+| `bun run check`   | Every check, read-only: the same set as `pre-push` (`hk check`) |
+| `bun run fix`     | Apply formatter and linter fixes (`hk fix`)                     |
+
+## Checks
+
+[hk](https://hk.jdx.dev) runs the checks as git hooks. The configuration is `hk.pkl`.
+
+| Hook         | Files            | Steps                                                                                                                  |
+| ------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | staged           | oxfmt and `oxlint --fix` (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on staged lines |
+| `commit-msg` | commit message   | commitlint, [Conventional Commits](https://www.conventionalcommits.org)                                                |
+| `pre-push`   | the pushed range | oxfmt, oxlint, `astro check`, knip, `astro build`, betterleaks on every pushed commit                                  |
+
+The tools and their configuration:
+
+| Tool                                                                              | Purpose                                            | Configuration                    |
+| --------------------------------------------------------------------------------- | -------------------------------------------------- | -------------------------------- |
+| [oxfmt](https://oxc.rs/docs/guide/usage/formatter)                                | Formatting, `.astro` included                      | `.oxfmtrc.json`, `.editorconfig` |
+| [oxlint](https://oxc.rs/docs/guide/usage/linter)                                  | Linting                                            | `.oxlintrc.json`                 |
+| [knip](https://knip.dev)                                                          | Unused files and dependencies                      | `knip.json`                      |
+| [betterleaks](https://github.com/betterleaks/betterleaks)                         | Secret scanning                                    | defaults                         |
+| [commitlint](https://commitlint.js.org)                                           | Commit messages                                    | `commitlint.config.js`           |
+| [`astro check`](https://docs.astro.build/en/reference/cli-reference/#astro-check) | Types in `.astro` and TS files, `strictest` preset | `tsconfig.json`                  |
+
+TypeScript stays on 6 until `astro check` supports TypeScript 7.
+
+## Coding agents
+
+Instructions for agents are in `CLAUDE.md`. `.claude/settings.json` sets up Claude Code for this repository:
+
+- **Sandbox.** Bash commands run in Claude Code's sandbox. They can write only inside the repository and the tool caches the file lists, and they cannot retry outside the sandbox. Local ports are allowed, so an agent can run the dev server.
+- **Network.** The npm registry and GitHub are pre-approved. Other hosts are decided by your permission mode. To block every host outside the list, set `sandbox.network.strictAllowlist: true` in your user settings: a repository cannot turn it on, and with it on, the allowlist must also live in your user settings.
+- **Denied actions.** `git push`, bypassing hooks (`--no-verify`, `HK=0`), editing `.git/hooks` and reading `.env` files.
+- **Telemetry.** Astro telemetry is off for agent sessions.
+
+## License
+
+No license is granted. © Aleksandr Simakov. All rights reserved.
