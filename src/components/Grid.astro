@@ -3,8 +3,8 @@ import type { HTMLAttributes } from "astro/types";
 import Cross from "./Cross.astro";
 
 /**
- * A section on the page-wide grid: vertical lines on the column edges, a line
- * along the top edge and crosses where they meet. Three columns with a 40px
+ * A section on the page-wide grid: vertical lines on the column edges,
+ * horizontal lines, and crosses where they meet. Three columns with a 40px
  * frame from 1024px, two columns with a 16px frame below.
  * Spec: the design system's components/Grid/README.md.
  */
@@ -13,6 +13,13 @@ type Props = HTMLAttributes<"section"> & {
   /** light: surface; gray: surface-gray (For founders); dark: ink (banner, footer). */
   tone?: "light" | "gray" | "dark";
   crosses?: boolean;
+  /**
+   * Rows of equal height inside the frame, as on the first screen: the frame
+   * starts under the header and ends one frame margin above the bottom edge,
+   * with a line on every row edge. 0: no rows, a line along the top edge only.
+   */
+  rows?: number;
+  /** The line along the top edge of a section without rows. */
   topLine?: boolean;
 };
 
@@ -20,27 +27,41 @@ const {
   as: Tag = "section",
   tone = "light",
   crosses = true,
+  rows = 0,
   topLine = true,
   class: className,
   ...rest
 } = Astro.props;
 
-// Column edges: index 3 exists only on desktop (three columns). Rounded up to
-// whole pixels so 1px lines stay sharp: at 390 the middle line sits on 195,
-// leaving columns of 179 and 178 as in the design.
+// Positions are rounded up to whole pixels so 1px lines stay sharp: at 390
+// the middle column edge sits on 195, leaving columns of 179 and 178 as in
+// the design. Edge 3 exists only on desktop (three columns).
 const edges = [0, 1, 2, 3].map((i) => ({
   i,
   left: `round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`,
 }));
+
+const lines =
+  rows > 0
+    ? Array.from(
+        { length: rows + 1 },
+        (_, k) =>
+          `round(up, var(--frame-top) + ${k} * (100% - var(--frame-top) - var(--frame) - 1px) / ${rows}, 1px)`,
+      )
+    : topLine
+      ? ["0px"]
+      : [];
 ---
 
 <Tag class:list={["grid-section", `tone-${tone}`, className]} {...rest}>
   <div class="lines" aria-hidden="true">
-    {topLine && <div class="h" />}
+    {lines.map((top) => (
+      <div class="h" style={`top: ${top}`} />
+    ))}
     {edges.map(({ i, left }) => (
       <div class="edge" data-edge={i}>
         <div class="v" style={`left: ${left}`} />
-        {crosses && <Cross left={left} />}
+        {crosses && lines.map((top) => <Cross left={left} top={top} />)}
       </div>
     ))}
   </div>
@@ -53,6 +74,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
   .grid-section {
     --cols: 2;
     --frame: var(--spacing-frame-x-m);
+    --frame-top: var(--spacing-header-h-m);
     --line-color: var(--color-line);
     --cross-color: var(--color-line-cross);
 
@@ -92,7 +114,6 @@ const edges = [0, 1, 2, 3].map((i) => ({
 
   .h {
     position: absolute;
-    top: 0;
     right: 0;
     left: 0;
     height: 1px;
@@ -112,6 +133,7 @@ const edges = [0, 1, 2, 3].map((i) => ({
     .grid-section {
       --cols: 3;
       --frame: var(--spacing-frame-x);
+      --frame-top: var(--spacing-header-h);
     }
 
     [data-edge="3"] {
