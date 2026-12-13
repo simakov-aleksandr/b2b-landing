@@ -4,8 +4,8 @@ import Cross from "./Cross.astro";
 
 /**
  * A section on the page-wide grid: vertical lines on the column edges,
- * horizontal lines, and crosses where they meet. Three columns with a 40px
- * frame from 1024px, two columns with a 16px frame below.
+ * horizontal lines, and crosses where they meet. Two columns with a 16px
+ * frame on mobile and 24px from 768px, three columns with 40px from 1024px.
  * Spec: the design system's components/Grid/README.md.
  */
 type Props = HTMLAttributes<"section"> & {
@@ -131,6 +131,12 @@ const lines =
 
   [data-edge="3"] {
     display: none;
+  }
+
+  @media (width >= 768px) {
+    .grid-section {
+      --frame: var(--spacing-frame-x-md);
+    }
   }
 
   @media (width >= 1024px) {

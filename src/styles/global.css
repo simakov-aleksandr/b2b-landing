@@ -10,8 +10,13 @@
   /* One spacing unit is 1px: `p-40` is the design system's space-40. */
   --spacing: 1px;
 
-  /* One breakpoint, the design system's `breakpoint`: mobile below, desktop from 1024px. */
+  /*
+   * The design system's `breakpoint`: mobile below, desktop from 1024px. `md`,
+   * the tablet layout from 768px, comes from the canvas note on intermediate
+   * widths and is not in the design system yet.
+   */
   --breakpoint-*: initial;
+  --breakpoint-md: 768px;
   --breakpoint-lg: 1024px;
 
   /* Black on white only. Dark sections are `ink` ground, not a theme. */
@@ -47,6 +52,9 @@
   --spacing-header-h-m: 56px;
   --spacing-frame-x: 40px;
   --spacing-frame-x-m: 16px;
+
+  /* Tablet frame and text column: canvas note, not in the design system yet. */
+  --spacing-frame-x-md: 24px;
   --spacing-inset-m: 28px;
   --spacing-cross-size: 14px;
   --spacing-col-gap: 80px;
@@ -55,6 +63,7 @@
   --spacing-scene-strip-h: 72px;
   --container-text-max: 560px;
   --container-stage-text-max: 700px;
+  --container-text-column: 640px;
 }
 
 /* Motion and scene values: read by components and the scene script. */

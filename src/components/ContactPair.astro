@@ -5,7 +5,7 @@ import Button from "./Button.astro";
 
 /**
  * The contact pair: write in Telegram, then book a call, always together and
- * in this order, with the caption below. Side by side from 1024px; below,
+ * in this order, with the caption below. Side by side from 768px; below,
  * the buttons stack and take the full width.
  */
 interface Props {
@@ -47,7 +47,7 @@ const t = ru.contactPair;
     color: var(--color-dark-muted);
   }
 
-  @media (width >= 1024px) {
+  @media (width >= 768px) {
     .buttons {
       flex-flow: row wrap;
     }

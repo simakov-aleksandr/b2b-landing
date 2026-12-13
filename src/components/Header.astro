@@ -146,14 +146,23 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
     height: calc(var(--spacing-header-h-m) + 1px);
   }
 
+  /*
+   * Below 1024px the logo lines up with the text of the first screen: inset-m
+   * from the edges, or the text column centred on wider screens. The icon
+   * button's box reaches 4px past the text, so its lines end where the text does.
+   */
   .bar {
+    --inset: max(
+      var(--spacing-inset-m),
+      (100% - var(--container-text-column)) / 2
+    );
+
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: --spacing(24);
     height: var(--spacing-header-h-m);
-    margin: 0 var(--spacing-frame-x-m);
-    padding: 0 --spacing(8) 0 --spacing(12);
+    padding: 0 calc(var(--inset) - --spacing(4)) 0 var(--inset);
   }
 
   a {
@@ -217,7 +226,8 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
     display: flex;
     flex-direction: column;
     gap: --spacing(8);
-    padding: var(--spacing-inset-m);
+    padding: var(--spacing-inset-m)
+      max(var(--spacing-inset-m), (100% - var(--container-text-column)) / 2);
   }
 
   .menu-nav a {
@@ -246,8 +256,14 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
       content: "";
     }
 
+    /* 32px at 1024, 40px from 1280 (canvas note on intermediate widths). */
     .nav {
       display: flex;
+      gap: clamp(
+        --spacing(32),
+        --spacing(32) + (100vw - 1024px) / 32,
+        --spacing(40)
+      );
     }
 
     .menu-open {
