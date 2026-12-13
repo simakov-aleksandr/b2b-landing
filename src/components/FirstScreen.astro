@@ -1,0 +1,189 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.webp";
+import { ru } from "../i18n/ru";
+import ContactPair from "./ContactPair.astro";
+import Grid from "./Grid.astro";
+
+/**
+ * The first screen: one window tall, three rows in the frame. The name display
+ * sits in the middle of row 1; the text and the contact pair press against the
+ * bottom of the frame.
+ *
+ * The portrait keeps its head in row 1 at any height:
+ * - desktop: pressed to the bottom of the window in the right half, 680px wide
+ *   at most, shrinking so its top stays no higher than the middle of row 1;
+ * - mobile: pressed to the bottom of row 1, a cross-size above its line, 187px
+ *   wide at most, shrinking when the text comes up to it, and hidden before it
+ *   gets too small, which on a 390px wide screen happens just under 720px tall
+ *   (canvas note on the first screen).
+ */
+const t = ru.firstScreen;
+---
+
+<Grid as="section" rows={3} aria-labelledby="first-screen-title">
+  <div class="name type-name-display" aria-hidden="true">
+    <span>{t.name}</span>
+  </div>
+  <div
+    class="screen"
+    style={`--portrait-ratio: ${portrait.width / portrait.height}`}
+  >
+    <div class="portrait">
+      <div class="photo">
+        <Image
+          src={portrait}
+          alt={t.portraitAlt}
+          widths={[187, 374, 680, portrait.width]}
+          sizes="(width >= 1024px) 680px, 187px"
+          loading="eager"
+          fetchpriority="high"
+          class="block h-auto w-full"
+        />
+      </div>
+    </div>
+    <div class="text">
+      <div class="heading">
+        <p class="kicker type-kicker">{t.kicker}</p>
+        <h1 id="first-screen-title" class="type-h1-m lg:type-h1">
+          {t.title}
+        </h1>
+      </div>
+      <p class="lead type-body lg:type-lead">{t.lead}</p>
+      <ContactPair class="mt-4 lg:mt-0" />
+    </div>
+  </div>
+</Grid>
+
+<style>
+  @reference "../styles/global.css";
+
+  /*
+   * Grid sets --frame-top and --frame. --row-mid is the middle of row 1, in the
+   * section's own height, as Grid draws the rows. --row-h is one row of a
+   * window-tall screen, for sizes that cannot take a percentage of a height.
+   */
+  .name,
+  .screen {
+    --row-mid: calc(
+      var(--frame-top) + (100% - var(--frame-top) - var(--frame) - 1px) / 6
+    );
+    --row-h: calc((100svh - var(--frame-top) - var(--frame) - 1px) / 3);
+  }
+
+  .name {
+    position: absolute;
+    container-type: inline-size;
+    top: var(--row-mid);
+    right: var(--frame);
+    left: var(--frame);
+    translate: 0 -50%;
+    color: var(--color-surface-gray);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /*
+   * 1em is the name-display size. Below it, the name shrinks to fit the frame
+   * width (set in name-display, «СИМАКОВ» is 4.9 times as wide as its size)
+   * and the height of row 1 (its line height is 0.86).
+   */
+  .name span {
+    display: block;
+    font-size: min(1em, 100cqw / 4.9, var(--row-h) / 0.86);
+  }
+
+  /* The gap is the least room between the portrait and the text on mobile. */
+  .screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+    min-height: 100svh;
+    padding: calc(var(--frame-top) + var(--spacing-cross-size))
+      var(--spacing-inset-m) var(--spacing-inset-m);
+  }
+
+  /* Row 1 less a cross-size at the top and at the bottom. */
+  .portrait {
+    display: flex;
+    flex: 1 1 0;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 0;
+    max-height: calc(var(--row-h) - 2 * var(--spacing-cross-size));
+    container-type: size;
+  }
+
+  .photo {
+    width: min(187px, 100cqh * var(--portrait-ratio));
+  }
+
+  /* About two thirds of its full height: on a 390px wide screen, under ~730px tall. */
+  @container (height < 120px) {
+    .photo {
+      display: none;
+    }
+  }
+
+  .text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+    margin-top: auto;
+  }
+
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  .kicker {
+    color: var(--color-ink-muted);
+  }
+
+  .lead {
+    color: var(--color-ink-body);
+  }
+
+  @media (width >= 1024px) {
+    .screen {
+      padding: calc(var(--frame-top) + --spacing(28)) calc(50% + --spacing(16))
+        calc(var(--frame) + --spacing(20)) calc(var(--frame) + --spacing(28));
+    }
+
+    /* Its top no higher than the middle of row 1, and 680px wide at most. */
+    .portrait {
+      position: absolute;
+      inset: max(var(--row-mid), 100% - 680px / var(--portrait-ratio))
+        var(--frame) 0 50%;
+      display: block;
+      max-height: none;
+      container-type: normal;
+    }
+
+    .photo {
+      display: flex;
+      align-items: flex-end;
+      width: auto;
+      max-width: 100%;
+      height: 100%;
+      aspect-ratio: var(--portrait-ratio);
+    }
+
+    .text {
+      gap: --spacing(24);
+    }
+
+    .heading {
+      gap: --spacing(12);
+    }
+
+    h1,
+    .lead {
+      max-width: var(--container-text-max);
+    }
+  }
+</style>

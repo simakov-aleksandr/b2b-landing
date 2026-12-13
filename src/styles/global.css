@@ -12,7 +12,7 @@
 
   /* One breakpoint, the design system's `breakpoint`: mobile below, desktop from 1024px. */
   --breakpoint-*: initial;
-  --breakpoint-lg: 64rem;
+  --breakpoint-lg: 1024px;
 
   /* Black on white only. Dark sections are `ink` ground, not a theme. */
   --color-*: initial;
@@ -67,14 +67,30 @@
 }
 
 @layer base {
+  /*
+   * Anchors land under the pinned header, and so does an element that gets
+   * keyboard focus: scroll-padding covers both, scroll-margin only anchors.
+   */
   html {
     scroll-behavior: smooth;
+    scroll-padding-top: var(--spacing-header-h-m);
+  }
+
+  @media (width >= 1024px) {
+    html {
+      scroll-padding-top: var(--spacing-header-h);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     html {
       scroll-behavior: auto;
     }
+  }
+
+  /* The open mobile menu covers the page; the page under it stays still. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {

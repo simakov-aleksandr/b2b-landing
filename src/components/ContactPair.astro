@@ -1,0 +1,55 @@
+---
+import { contacts } from "../config";
+import { ru } from "../i18n/ru";
+import Button from "./Button.astro";
+
+/**
+ * The contact pair: write in Telegram, then book a call, always together and
+ * in this order, with the caption below. Side by side from 1024px; below,
+ * the buttons stack and take the full width.
+ */
+interface Props {
+  tone?: "light" | "dark";
+  class?: string;
+}
+
+const { tone = "light", class: className } = Astro.props;
+const t = ru.contactPair;
+---
+
+<div class:list={["pair", `tone-${tone}`, className]}>
+  <div class="buttons">
+    <Button href={contacts.telegram} tone={tone}>
+      {t.telegram}
+    </Button>
+    <Button href={contacts.booking} variant="secondary" tone={tone}>
+      {t.booking}
+    </Button>
+  </div>
+  <p class="caption type-caption">{t.caption}</p>
+</div>
+
+<style>
+  @reference "../styles/global.css";
+
+  .pair,
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+  }
+
+  .caption {
+    color: var(--color-ink-muted);
+  }
+
+  .tone-dark .caption {
+    color: var(--color-dark-muted);
+  }
+
+  @media (width >= 1024px) {
+    .buttons {
+      flex-flow: row wrap;
+    }
+  }
+</style>

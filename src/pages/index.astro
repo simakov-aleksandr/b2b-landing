@@ -1,11 +1,13 @@
 ---
-import Grid from "../components/Grid.astro";
+import FirstScreen from "../components/FirstScreen.astro";
+import Header from "../components/Header.astro";
 import { ru } from "../i18n/ru";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base title={ru.meta.title} description={ru.meta.description}>
-  <Grid as="main" rows={3} class="h-svh">
-    <h1 class="sr-only">{ru.meta.title}</h1>
-  </Grid>
+  <Header />
+  <main>
+    <FirstScreen />
+  </main>
 </Base>

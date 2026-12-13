@@ -21,6 +21,8 @@ type Props = HTMLAttributes<"section"> & {
   rows?: number;
   /** The line along the top edge of a section without rows. */
   topLine?: boolean;
+  /** A line along the bottom edge, as under the pinned header. */
+  bottomLine?: boolean;
 };
 
 const {
@@ -29,6 +31,7 @@ const {
   crosses = true,
   rows = 0,
   topLine = true,
+  bottomLine = false,
   class: className,
   ...rest
 } = Astro.props;
@@ -48,9 +51,10 @@ const lines =
         (_, k) =>
           `round(up, var(--frame-top) + ${k} * (100% - var(--frame-top) - var(--frame) - 1px) / ${rows}, 1px)`,
       )
-    : topLine
-      ? ["0px"]
-      : [];
+    : [
+        ...(topLine ? ["0px"] : []),
+        ...(bottomLine ? ["calc(100% - 1px)"] : []),
+      ];
 ---
 
 <Tag class:list={["grid-section", `tone-${tone}`, className]} {...rest}>
