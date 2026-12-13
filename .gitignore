@@ -155,3 +155,15 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# macOS
+.DS_Store
+
+# JetBrains
+.idea/
+
+# Local planning: specs, issues, research (see docs/agents/issue-tracker.md)
+.scratch/
+
+# Claude Code personal settings
+.claude/settings.local.json

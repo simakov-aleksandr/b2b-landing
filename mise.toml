@@ -1,0 +1,14 @@
+# Single source of tool versions. Bump them on purpose, not via "latest".
+[tools]
+node = "26.15.0"
+bun = "1.4.4"
+# Keep in step with the Pkl package version in hk.pkl.
+hk = "2.14.0"
+betterleaks = "1.10.1"
+
+[env]
+# Repo uses the sha256 object format, which hk's libgit2 can't open; use the git CLI instead.
+HK_LIBGIT2 = "0"
+# pre-commit stashes only unstaged changes to tracked files. Stashing untracked
+# files too would move files the agent sandbox protects, such as .claude/settings.json.
+HK_STASH_UNTRACKED = "0"
