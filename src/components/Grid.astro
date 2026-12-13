@@ -1,0 +1,121 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Cross from "./Cross.astro";
+
+/**
+ * A section on the page-wide grid: vertical lines on the column edges, a line
+ * along the top edge and crosses where they meet. Three columns with a 40px
+ * frame from 1024px, two columns with a 16px frame below.
+ * Spec: the design system's components/Grid/README.md.
+ */
+type Props = HTMLAttributes<"section"> & {
+  as?: "section" | "div" | "main" | "footer";
+  /** light: surface; gray: surface-gray (For founders); dark: ink (banner, footer). */
+  tone?: "light" | "gray" | "dark";
+  crosses?: boolean;
+  topLine?: boolean;
+};
+
+const {
+  as: Tag = "section",
+  tone = "light",
+  crosses = true,
+  topLine = true,
+  class: className,
+  ...rest
+} = Astro.props;
+
+// Column edges: index 3 exists only on desktop (three columns). Rounded up to
+// whole pixels so 1px lines stay sharp: at 390 the middle line sits on 195,
+// leaving columns of 179 and 178 as in the design.
+const edges = [0, 1, 2, 3].map((i) => ({
+  i,
+  left: `round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`,
+}));
+---
+
+<Tag class:list={["grid-section", `tone-${tone}`, className]} {...rest}>
+  <div class="lines" aria-hidden="true">
+    {topLine && <div class="h" />}
+    {edges.map(({ i, left }) => (
+      <div class="edge" data-edge={i}>
+        <div class="v" style={`left: ${left}`} />
+        {crosses && <Cross left={left} />}
+      </div>
+    ))}
+  </div>
+  <div class="content">
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .grid-section {
+    --cols: 2;
+    --frame: var(--spacing-frame-x-m);
+    --line-color: var(--color-line);
+    --cross-color: var(--color-line-cross);
+
+    position: relative;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .tone-gray {
+    --line-color: var(--color-line-gray);
+
+    background: var(--color-surface-gray);
+  }
+
+  .tone-dark {
+    --line-color: var(--color-dark-line);
+    --cross-color: var(--color-dark-cross);
+
+    background: var(--color-ink);
+    color: var(--color-dark-text);
+  }
+
+  .lines {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-color);
+  }
+
+  .h {
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--line-color);
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+  }
+
+  [data-edge="3"] {
+    display: none;
+  }
+
+  @media (width >= 1024px) {
+    .grid-section {
+      --cols: 3;
+      --frame: var(--spacing-frame-x);
+    }
+
+    [data-edge="3"] {
+      display: contents;
+    }
+  }
+</style>

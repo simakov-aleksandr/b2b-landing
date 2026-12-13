@@ -1,1 +1,315 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens of the simakov.dev design system (its tokens.css), copied by hand.
+ * This file is their only source in code: change a value in the design system
+ * first, then here. Names follow the design system, so `space-40` is `p-40`,
+ * `header-h` is `h-header-h`, the `h1` text style is `type-h1`.
+ */
+@theme static {
+  /* One spacing unit is 1px: `p-40` is the design system's space-40. */
+  --spacing: 1px;
+
+  /* One breakpoint, the design system's `breakpoint`: mobile below, desktop from 1024px. */
+  --breakpoint-*: initial;
+  --breakpoint-lg: 64rem;
+
+  /* Black on white only. Dark sections are `ink` ground, not a theme. */
+  --color-*: initial;
+  --color-ink: #111;
+  --color-ink-body: #222;
+  --color-ink-hover: #333;
+  --color-ink-muted: #555;
+  --color-line: #e6e6e6;
+  --color-line-gray: #dcdcdc;
+  --color-line-cross: #8a8a8a;
+  --color-surface: #fff;
+  --color-surface-hover: #f2f2f2;
+  --color-surface-gray: #f0f0f0;
+  --color-dark-text: #fff;
+  --color-dark-muted: #d4d4d4;
+  --color-dark-link-hover: #c8c8c8;
+  --color-dark-hover: #222;
+  --color-dark-line: #2a2a2a;
+  --color-dark-cross: #5c5c5c;
+  --color-dark-name: #202020;
+  --shadow-outline-ink: inset 0 0 0 1.5px #111;
+  --shadow-outline-light: inset 0 0 0 1.5px #fff;
+
+  /* The @font-face rules and these variables come from <Font> (astro.config.mjs). */
+  --font-display: var(--font-inter-tight);
+  --font-sans: var(--font-inter);
+  --radius-chip: 8px;
+  --radius-button: 10px;
+
+  /* Layout sizes. */
+  --spacing-header-h: 73px;
+  --spacing-header-h-m: 56px;
+  --spacing-frame-x: 40px;
+  --spacing-frame-x-m: 16px;
+  --spacing-inset-m: 28px;
+  --spacing-cross-size: 14px;
+  --spacing-col-gap: 80px;
+  --spacing-button-h: 56px;
+  --spacing-hit-min: 44px;
+  --spacing-scene-strip-h: 72px;
+  --container-text-max: 560px;
+  --container-stage-text-max: 700px;
+}
+
+/* Motion and scene values: read by components and the scene script. */
+:root {
+  --scene-back: 0.15;
+  --scene-front: 0.25;
+  --hover-scale: 1.03;
+  --duration-hover: 0.15s;
+  --duration-stage: 0.4s;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
+  body {
+    background: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+}
+
+/* Text styles of the design system. Mobile variants end in -m. */
+@utility type-name-display {
+  font-family: var(--font-display);
+  font-size: 268px;
+  font-weight: 900;
+  line-height: 0.86;
+  letter-spacing: -0.045em;
+}
+
+@utility type-h1 {
+  font-family: var(--font-display);
+  font-size: 68px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-h1-m {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-h2 {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-h2-m {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-h2-sm {
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-h2-sm-m {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+@utility type-step-num {
+  font-family: var(--font-display);
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility type-step-num-m {
+  font-family: var(--font-display);
+  font-size: 48px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility type-price-lg {
+  font-family: var(--font-display);
+  font-size: 52px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+@utility type-price {
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@utility type-price-m {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+@utility type-fact {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+@utility type-fact-m {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+@utility type-strike {
+  font-family: var(--font-display);
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility type-strike-m {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+@utility type-lead {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@utility type-body-sm {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+@utility type-label {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+@utility type-button {
+  font-family: var(--font-sans);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+@utility type-subhead {
+  font-family: var(--font-sans);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+@utility type-kicker {
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+@utility type-nav {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+@utility type-logo {
+  font-family: var(--font-sans);
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+@utility type-eyebrow {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+@utility type-eyebrow-m {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+@utility type-note {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.2;
+}
