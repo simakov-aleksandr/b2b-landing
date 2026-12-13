@@ -29,9 +29,9 @@ Manage the background server with `bun run astro dev stop`, `bun run astro dev s
 
 hk (`hk.pkl`) runs the checks as git hooks:
 
-- `pre-commit`, on staged files: oxfmt and `oxlint --fix` (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on the staged lines.
+- `pre-commit`, on staged files: oxfmt, `oxlint --fix` and `stylelint --fix` on CSS and `.astro` files (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on the staged lines.
 - `commit-msg`: commitlint, Conventional Commits.
-- `pre-push`, on the pushed range: oxfmt, oxlint, `astro check`, knip, `astro build`, betterleaks on every pushed commit.
+- `pre-push`, on the pushed range: oxfmt, oxlint, stylelint, `astro check`, knip, `astro build`, betterleaks on every pushed commit.
 
 Rules:
 

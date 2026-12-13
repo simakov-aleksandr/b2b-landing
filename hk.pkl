@@ -7,6 +7,15 @@ local oxfmt = (Builtins.oxfmt) {
   glob = super.glob as List<String> + List("**/*.astro")
 }
 
+// CSS, and <style> blocks in .astro through postcss-html (stylelint.config.js).
+// Runs after oxfmt, so the two never write the same file at once.
+local stylelint = new Step {
+  glob = List("**/*.css", "**/*.astro")
+  check = "stylelint {{files}}"
+  fix = "stylelint --fix {{files}}"
+  depends = List("oxfmt")
+}
+
 // Types in .astro and TS files. `astro check` takes no file list: it checks the
 // whole project whenever a matching file is selected.
 local typecheck = new Step {
@@ -26,6 +35,7 @@ local build = new Step {
 local fast = new Mapping<String, Step> {
   ["oxfmt"] = oxfmt
   ["ox_lint"] = Builtins.ox_lint
+  ["stylelint"] = stylelint
 }
 
 // The full set for pre-push and `hk check`. knip and the build are project-wide
