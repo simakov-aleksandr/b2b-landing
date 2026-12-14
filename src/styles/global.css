@@ -72,13 +72,38 @@
   --container-page: 1440px;
 }
 
-/* Motion and scene values: read by components and the scene script. */
 :root {
+  /* Motion and scene values: read by components and the scene script. */
   --scene-back: 0.15;
   --scene-front: 0.25;
   --hover-scale: 1.03;
   --duration-hover: 0.15s;
   --duration-stage: 0.4s;
+
+  /*
+   * Between the control points, the artboards at 390, 768, 1024, 1280 and
+   * 1440, sizes stretch instead of jumping (canvas note on intermediate
+   * widths). Each of these runs from 0 to 1px across one span of widths, so
+   * a value drawn as 56px at 390 and 72px at 768 is
+   * `calc(56px + 16 * var(--to-768))`. They stop at the end of their span:
+   * the tablet values hold up to 1023px, the 1440 ones on wider windows.
+   */
+  --to-768: clamp(0px, (100vw - 390px) / 378, 1px);
+  --to-1280: clamp(0px, (100vw - 1024px) / 256, 1px);
+  --to-1440: clamp(0px, (100vw - 1280px) / 160, 1px);
+
+  /*
+   * The section headings after the scene: h2-m at 390, 36px at 768, then
+   * from 1024 37px, 46px at 1280 and h2 at 1440 (3.61vw in the canvas note).
+   * The values between the artboards are not in the design system yet.
+   */
+  --size-h2-fluid: calc(32px + 4 * var(--to-768));
+}
+
+@media (width >= 1024px) {
+  :root {
+    --size-h2-fluid: calc(37px + 9 * var(--to-1280) + 6 * var(--to-1440));
+  }
 }
 
 @layer base {
@@ -157,6 +182,15 @@
 @utility type-h2-m {
   font-family: var(--font-display);
   font-size: 32px;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* h2 with the size of the after-scene headings (--size-h2-fluid). */
+@utility type-h2-fluid {
+  font-family: var(--font-display);
+  font-size: var(--size-h2-fluid);
   font-weight: 800;
   line-height: 1.05;
   letter-spacing: -0.03em;

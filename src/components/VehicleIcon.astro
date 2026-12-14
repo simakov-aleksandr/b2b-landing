@@ -1,0 +1,56 @@
+---
+import vehicles from "../assets/scene/vehicles.json";
+
+/**
+ * The vehicle of a stage as an icon above its package in Prices: the scene's
+ * silhouette (vehicles.json from the design system), its visible parts only,
+ * with the viewBox cropped to the silhouette. 56px high, 40px on a 390px
+ * screen, growing to 56px at 768.
+ * Spec: the design system's assets/Scene/README.md.
+ */
+interface Props {
+  stage: 2 | 3 | 4;
+}
+
+const { stage } = Astro.props;
+
+/** The silhouette's box in the scene's 480×240 viewBox (the Prices artboards). */
+const crops = {
+  2: [127.7, 8, 224.8, 229],
+  3: [23.1, 8, 434.1, 229],
+  4: [13.2, 8, 454.2, 229],
+} as const;
+
+type Part = "rear" | "front" | "body" | "driver" | "sensor";
+
+const key = String(stage) as keyof typeof vehicles.stages;
+const hidden: readonly string[] = vehicles.hidden[key];
+const parts = (vehicles.parts as Part[])
+  .filter((part) => !hidden.includes(part))
+  .map((part) => vehicles.stages[key][part]);
+const [x, y, width, height] = crops[stage];
+const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
+---
+
+<svg
+  class="vehicle"
+  viewBox={`${x} ${y} ${width} ${height}`}
+  style={`aspect-ratio: ${width} / ${height}`}
+  aria-hidden="true"
+  focusable="false"
+>
+  {parts.map((d) => (
+    <path d={d} fill="currentColor" fill-rule={fillRule} />
+  ))}
+</svg>
+
+<style>
+  /* flex-start: a flex column would stretch it and centre the drawing. */
+  .vehicle {
+    display: block;
+    align-self: flex-start;
+    width: auto;
+    height: calc(40px + 16 * var(--to-768));
+    color: var(--color-ink);
+  }
+</style>

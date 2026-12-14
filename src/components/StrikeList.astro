@@ -1,0 +1,69 @@
+---
+/**
+ * The list «Чем не занимаюсь»: struck-out items in a wrapping line. The text
+ * is line-cross (3.4:1 on white), allowed only for this large bold text; the
+ * strike is ink. The markup is ul > li > s: the strike is in the markup, not
+ * only drawn, though most screen readers do not announce it, so the heading
+ * has to say what the list is.
+ * Spec: the design system's components/StrikeList/README.md and index.d.ts.
+ *
+ * md: strike-m (26px) at 390, 30px at 768, 26px at 1024, 32px at 1280 and
+ * strike (36px) at 1440; sm: strike-m at every width.
+ */
+interface Props {
+  items: readonly string[];
+  size?: "md" | "sm";
+  class?: string;
+}
+
+const { items, size = "md", class: className } = Astro.props;
+---
+
+{/* role="list": Safari drops the list role of a list without bullets. */}
+<ul role="list" class:list={["strike", `size-${size}`, className]}>
+  {items.map((item) => (
+    <li class="type-strike-m">
+      <s>{item}</s>
+    </li>
+  ))}
+</ul>
+
+<style>
+  @reference "../styles/global.css";
+
+  .strike {
+    display: flex;
+    flex-wrap: wrap;
+    gap: --spacing(4) --spacing(20);
+  }
+
+  li {
+    color: var(--color-line-cross);
+  }
+
+  /* 2.5px on the 26px text, 3px from 27px up. */
+  s {
+    text-decoration-color: var(--color-ink);
+    text-decoration-thickness: clamp(2.5px, (1em - 26px) / 2 + 2.5px, 3px);
+  }
+
+  .size-md li {
+    font-size: calc(26px + 4 * var(--to-768));
+  }
+
+  @media (width >= 768px) {
+    .size-md {
+      gap: --spacing(8) --spacing(40);
+    }
+  }
+
+  @media (width >= 1024px) {
+    .size-md {
+      column-gap: calc(28px + 12 * var(--to-1280));
+    }
+
+    .size-md li {
+      font-size: calc(26px + 6 * var(--to-1280) + 4 * var(--to-1440));
+    }
+  }
+</style>

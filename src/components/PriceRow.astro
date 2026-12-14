@@ -1,0 +1,60 @@
+---
+import Price from "./Price.astro";
+
+/**
+ * A "package — price" row under a 1px ink line: Support, the free call, the
+ * product audit with its description, production work. The amount is the
+ * slot. Where the row is too narrow, the price wraps under the label.
+ * Spec: the design system's components/PriceRow/README.md and index.d.ts.
+ */
+interface Props {
+  /** The package's name, 17/500. */
+  label: string;
+  size?: "lg" | "md" | "sm";
+  /** As in Price: «без НДС» by default, null for none. */
+  note?: string | null;
+  /** A note under the row, as wide as two columns at most. */
+  description?: string;
+  class?: string;
+}
+
+const { label, size, note, description, class: className } = Astro.props;
+---
+
+<div class:list={["row", className]}>
+  <div class="line">
+    <span class="label type-label">{label}</span>
+    <Price size={size} note={note}>
+      <slot />
+    </Price>
+  </div>
+  {description && <p class="description type-body-sm">{description}</p>}
+</div>
+
+<style>
+  @reference "../styles/global.css";
+
+  .row {
+    padding-top: --spacing(16);
+    border-top: 1px solid var(--color-ink);
+  }
+
+  .line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: --spacing(16);
+  }
+
+  .label {
+    font-weight: 500;
+  }
+
+  /* 6px under the row, as the founders artboards draw it (16 in the README). */
+  .description {
+    max-width: var(--text-span, none);
+    margin-top: --spacing(6);
+    color: var(--color-ink-muted);
+  }
+</style>

@@ -1,0 +1,61 @@
+---
+import { ru } from "../i18n/ru";
+import AfterSceneSection from "./AfterSceneSection.astro";
+import ContactPair from "./ContactPair.astro";
+
+/**
+ * The dark banner after the prices: an ink block from frame line to frame
+ * line, covering them, with the heading and the contact pair in tone="dark".
+ * From 1024px the heading takes two columns and the pair the third, its
+ * buttons stacked; below, the pair goes under the heading.
+ */
+const t = ru.banner;
+---
+
+<AfterSceneSection space="banner" aria-labelledby="banner-title">
+  <div class="banner">
+    <h2 id="banner-title" class="type-h2-fluid">
+      {t.title}
+    </h2>
+    <ContactPair tone="dark" column />
+  </div>
+</AfterSceneSection>
+
+<style>
+  @reference "../styles/global.css";
+
+  /* The text inside stays where the section's text stands. */
+  .banner {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(28);
+    margin-inline: calc(var(--frame) - var(--pad-l))
+      calc(var(--frame) - var(--pad-r));
+    padding: calc(40px + 16 * var(--to-768)) calc(var(--pad-r) - var(--frame))
+      calc(40px + 16 * var(--to-768)) calc(var(--pad-l) - var(--frame));
+    background: var(--color-ink);
+    color: var(--color-dark-text);
+  }
+
+  @media (width >= 768px) {
+    h2 {
+      max-width: var(--container-text-max);
+    }
+  }
+
+  @media (width >= 1024px) {
+    .banner {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: --spacing(12) var(--col-gap);
+      align-items: center;
+      padding-block: --spacing(72);
+    }
+
+    h2 {
+      grid-row: 1;
+      grid-column: 1 / 3;
+      max-width: none;
+    }
+  }
+</style>

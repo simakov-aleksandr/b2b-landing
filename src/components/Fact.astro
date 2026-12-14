@@ -1,0 +1,51 @@
+---
+/**
+ * A large, checkable fact with a sentence or two under it (the slot): the
+ * «Где уже делал» column of the founders table.
+ * Spec: the design system's components/Fact/README.md and index.d.ts.
+ *
+ * md: fact-m (22px) below 1024px, 25px at 1280, fact (28px) at 1440;
+ * sm: fact-m at every width.
+ */
+interface Props {
+  /** At most four words or one number: «−64% кода», «49 → 98». */
+  value: string;
+  size?: "md" | "sm";
+  class?: string;
+}
+
+const { value, size = "md", class: className } = Astro.props;
+---
+
+<div class:list={["fact", `size-${size}`, className]}>
+  <div class="value type-fact-m">{value}</div>
+  {Astro.slots.has("default") && (
+    <p class="text type-body-sm">
+      <slot />
+    </p>
+  )}
+</div>
+
+<style>
+  @reference "../styles/global.css";
+
+  .fact {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  .value {
+    color: var(--color-ink);
+  }
+
+  .text {
+    color: var(--color-ink-muted);
+  }
+
+  @media (width >= 1024px) {
+    .size-md .value {
+      font-size: calc(22px + 3 * var(--to-1280) + 3 * var(--to-1440));
+    }
+  }
+</style>

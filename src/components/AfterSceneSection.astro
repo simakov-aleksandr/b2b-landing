@@ -1,0 +1,122 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Grid from "./Grid.astro";
+
+/**
+ * One of the after-scene sections: a Grid section, starting with a line with
+ * crosses, and the section's padding around its content.
+ *
+ * Mobile and tablet: one column, as wide as the header's text (inset-m from
+ * the edges, or the 640px text column in the middle).
+ * Desktop: the content stands an indent away from the frame lines, 24px at
+ * 1024, 32px at 1280 and 40px at 1440, and columns inside it keep twice that
+ * apart, so a three-column layout lines up with the grid's columns (canvas
+ * note on intermediate widths).
+ *
+ * The content can use what the section sets:
+ * - --pad-l, --pad-r: the content's distance from the section's edges, so a
+ *   block can reach out to the frame lines with
+ *   `margin-inline: calc(var(--frame) - var(--pad-l)) …`;
+ * - --col-gap: the gap between columns;
+ * - --text-span, from 1024px: two of the three columns and the gap between
+ *   them, the widest a paragraph gets.
+ */
+type Props = HTMLAttributes<"section"> & {
+  as?: "section" | "footer";
+  /** light: surface; gray: surface-gray (For founders); dark: ink (footer). */
+  tone?: "light" | "gray" | "dark";
+  /**
+   * The padding above and below: `regular` for most sections, `how` (more
+   * room below, before the prices), `banner` (the dark banner's frame) and
+   * `footer`.
+   */
+  space?: "regular" | "how" | "banner" | "footer";
+};
+
+const {
+  as = "section",
+  tone = "light",
+  space = "regular",
+  ...rest
+} = Astro.props;
+---
+
+<Grid as={as} tone={tone} {...rest}>
+  <div class="section">
+    <div class:list={["inner", `space-${space}`]}>
+      <slot />
+    </div>
+  </div>
+</Grid>
+
+<style>
+  /* 100cqw below is the section's width, without the fields past 1440px. */
+  .section {
+    container-type: inline-size;
+  }
+
+  .inner {
+    --pad-l: max(
+      var(--spacing-inset-m),
+      (100cqw - var(--container-text-column)) / 2
+    );
+    --pad-r: var(--pad-l);
+    --col-gap: var(--spacing-col-gap);
+
+    padding: var(--pad-top) var(--pad-r) var(--pad-bottom) var(--pad-l);
+  }
+
+  /* 390 → 768 (then held up to 1023) → 1024 → 1280 and wider. */
+  .space-regular {
+    --pad-top: calc(56px + 16 * var(--to-768));
+    --pad-bottom: calc(80px - 8 * var(--to-768));
+  }
+
+  .space-how {
+    --pad-top: calc(56px + 16 * var(--to-768));
+    --pad-bottom: calc(80px + 16 * var(--to-768));
+  }
+
+  .space-banner {
+    --pad-top: calc(40px + 8 * var(--to-768));
+    --pad-bottom: var(--pad-top);
+  }
+
+  .space-footer {
+    --pad-top: calc(56px + 16 * var(--to-768));
+    --pad-bottom: calc(24px + 8 * var(--to-768));
+  }
+
+  /* The right edge also clears the 1px line, as in the artboards (81 at 1440). */
+  @media (width >= 1024px) {
+    .inner {
+      --indent: calc(24px + 8 * var(--to-1280) + 8 * var(--to-1440));
+      --pad-l: calc(var(--frame) + var(--indent));
+      --pad-r: calc(var(--pad-l) + 1px);
+      --col-gap: calc(2 * var(--indent));
+      --text-span: calc(
+        (2 * (100cqw - var(--pad-l) - var(--pad-r)) - var(--col-gap)) / 3
+      );
+    }
+
+    .space-regular {
+      --pad-top: calc(96px + 24 * var(--to-1280));
+      --pad-bottom: var(--pad-top);
+    }
+
+    .space-how {
+      --pad-top: calc(96px + 24 * var(--to-1280));
+      --pad-bottom: calc(128px + 32 * var(--to-1280));
+    }
+
+    .space-banner {
+      --pad-top: calc(64px + 16 * var(--to-1280));
+      --pad-bottom: var(--pad-top);
+    }
+
+    .space-footer {
+      --pad-top: calc(80px + 16 * var(--to-1280));
+      --pad-bottom: 48px;
+    }
+  }
+</style>

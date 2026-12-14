@@ -1,6 +1,13 @@
 ---
+import About from "../components/About.astro";
+import Banner from "../components/Banner.astro";
 import FirstScreen from "../components/FirstScreen.astro";
+import Footer from "../components/Footer.astro";
+import ForFounders from "../components/ForFounders.astro";
 import Header from "../components/Header.astro";
+import HowWeWork from "../components/HowWeWork.astro";
+import Prices from "../components/Prices.astro";
+import WhatIDontDo from "../components/WhatIDontDo.astro";
 import { ru } from "../i18n/ru";
 import Base from "../layouts/Base.astro";
 ---
@@ -9,5 +16,12 @@ import Base from "../layouts/Base.astro";
   <Header />
   <main>
     <FirstScreen />
+    <HowWeWork />
+    <Prices />
+    <Banner />
+    <ForFounders />
+    <WhatIDontDo />
+    <About />
   </main>
+  <Footer />
 </Base>
