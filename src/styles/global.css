@@ -28,6 +28,8 @@
   --color-line: #e6e6e6;
   --color-line-gray: #dcdcdc;
   --color-line-cross: #8a8a8a;
+
+  /* Also the theme-color meta tag in Base.astro, which cannot read a variable. */
   --color-surface: #fff;
   --color-surface-hover: #f2f2f2;
   --color-surface-gray: #f0f0f0;

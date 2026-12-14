@@ -6,7 +6,10 @@
 export const ru = {
   /** The name display of the first screen and the footer: decoration only. */
   nameDisplay: "СИМАКОВ",
+  /** The page's head: title and description come from the first screen. */
   meta: {
+    /** Open Graph locale; the page's lang is its language part. */
+    locale: "ru_RU",
     title:
       "Александр Симаков — автоматизация для предпринимателей в\u00A0Будапеште и\u00A0ЕС",
     description:

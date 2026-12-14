@@ -3,20 +3,45 @@ import { Font } from "astro:assets";
 import "../styles/global.css";
 
 interface Props {
-  title: string;
-  description: string;
+  /** The copy module's `meta`: an Open Graph locale such as ru_RU, title and description. */
+  meta: {
+    locale: string;
+    title: string;
+    description: string;
+  };
 }
 
-const { title, description } = Astro.props;
+const { locale, title, description } = Astro.props.meta;
+const lang = locale.split("_")[0];
+
+// The production address, in dev and preview too: canonical and og:url point there.
+const site = Astro.site;
+if (!site) throw new Error("Set `site` in astro.config.mjs.");
+const canonical = new URL(Astro.url.pathname, site).href;
+
+/*
+ * The browser's toolbar takes the color of the header: the surface token in
+ * global.css. A meta tag cannot read a CSS variable, so it is written out here.
+ */
+const themeColor = "#fff";
 ---
 
 <!doctype html>
-<html lang="ru">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={themeColor} />
+    {/* No og:image yet: the social preview image is out of scope (spec). */}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.hostname} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" href="/favicon.ico" />
     <!-- Preload only the faces the first screen draws first: Cyrillic headings and body text. -->
@@ -31,5 +56,17 @@ const { title, description } = Astro.props;
   </head>
   <body>
     <slot />
+    <script>
+      import { inject } from "@vercel/analytics";
+
+      /*
+       * Vercel Web Analytics, without cookies (the footer says so), and no
+       * @astrojs/vercel adapter (spec decision 9). Every build loads its
+       * script, /_vercel/insights/script.js, which only Vercel serves once
+       * Web Analytics is on for the project: `astro preview` gets a 404. The
+       * dev server loads nothing.
+       */
+      if (import.meta.env.PROD) inject();
+    </script>
   </body>
 </html>

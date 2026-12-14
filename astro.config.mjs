@@ -9,6 +9,8 @@ const fontsource = fontProviders.npm({ remote: false });
 
 // https://astro.build/config
 export default defineConfig({
+  // The production address: canonical and Open Graph URLs are built on it.
+  site: "https://simakov.dev",
   fonts: [
     {
       provider: fontsource,
