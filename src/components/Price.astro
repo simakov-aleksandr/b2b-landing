@@ -1,0 +1,90 @@
+---
+import { ru } from "../i18n/ru";
+
+/**
+ * An amount in Inter Tight 800 with the note «без НДС» after it, on its
+ * baseline. The amount is the slot, as text: «200 €», «от 1 200 €»; the
+ * non-breaking spaces inside it are the caller's.
+ * Spec: the design system's components/Price/README.md and index.d.ts.
+ *
+ * The size is the one from 1024px; narrower screens follow the artboards:
+ * - lg, the columns of Prices: 52px at 1440, 46px at 1280, 37px at 1024;
+ *   below 1024 30px at 390 and 40px at 768, with the note under the amount;
+ * - md, the rows: 30px at 1440, 27px at 1280, 24px at 1024; 24px at 390 and
+ *   27px at 768;
+ * - sm: 24px at every width.
+ */
+interface Props {
+  size?: "lg" | "md" | "sm" | undefined;
+  /** The note after the amount; «без НДС» by default, null for none. */
+  note?: string | null | undefined;
+  class?: string;
+}
+
+const { size = "md", note = ru.price.note, class: className } = Astro.props;
+---
+
+<span class:list={["price", `size-${size}`, className]}>
+  <span
+    class:list={[
+      "amount",
+      {
+        "type-price-lg": size === "lg",
+        "type-price-m lg:type-price": size === "md",
+        "type-price-m": size === "sm",
+      },
+    ]}
+  >
+    <slot />
+  </span>
+  {note !== null && <span class="note type-note">{note}</span>}
+</span>
+
+<style>
+  @reference "../styles/global.css";
+
+  .price {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: --spacing(8);
+    white-space: nowrap;
+  }
+
+  .amount {
+    color: var(--color-ink);
+  }
+
+  .note {
+    color: var(--color-ink-muted);
+  }
+
+  .size-lg {
+    flex-direction: column;
+    align-items: flex-end;
+    row-gap: --spacing(2);
+  }
+
+  .size-lg .amount {
+    font-size: calc(30px + 10 * var(--to-768));
+  }
+
+  .size-md .amount {
+    font-size: calc(24px + 3 * var(--to-768));
+  }
+
+  @media (width >= 1024px) {
+    .size-lg {
+      flex-direction: row;
+      align-items: baseline;
+    }
+
+    .size-lg .amount {
+      font-size: calc(37px + 9 * var(--to-1280) + 6 * var(--to-1440));
+    }
+
+    .size-md .amount {
+      font-size: calc(24px + 3 * var(--to-1280) + 3 * var(--to-1440));
+    }
+  }
+</style>

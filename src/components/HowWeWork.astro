@@ -1,0 +1,109 @@
+---
+import { ru } from "../i18n/ru";
+import AfterSceneSection from "./AfterSceneSection.astro";
+
+/**
+ * How we work (#how): four numbered steps and the payment note. The steps
+ * stand one under another on mobile, two by two on tablets and up to 1279px,
+ * and in one row from 1280px (canvas note on intermediate widths).
+ */
+const t = ru.how;
+---
+
+<AfterSceneSection id="how" space="how" aria-labelledby="how-title">
+  <div class="how">
+    <div class="intro">
+      <h2 id="how-title" class="type-h2-fluid">
+        {t.title}
+      </h2>
+      <p class="lead type-body lg:type-lead">{t.lead}</p>
+    </div>
+    {/* role="list": Safari drops the list role of a list without bullets. */}
+    <ol role="list" class="steps">
+      {t.steps.map((step, i) => (
+        <li class="step">
+          <div class="number type-step-num-m" aria-hidden="true">
+            {i + 1}
+          </div>
+          <h3 class="type-label">{step.title}</h3>
+          <p class="type-body-sm">{step.text}</p>
+        </li>
+      ))}
+    </ol>
+    <p class="payment type-label">{t.payment}</p>
+  </div>
+</AfterSceneSection>
+
+<style>
+  @reference "../styles/global.css";
+
+  .how {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(32);
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+  }
+
+  .lead {
+    max-width: var(--container-stage-text-max);
+    color: var(--color-ink-body);
+  }
+
+  .steps {
+    display: grid;
+    gap: --spacing(36);
+  }
+
+  .step {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  .number {
+    margin-bottom: --spacing(8);
+  }
+
+  .step p {
+    color: var(--color-ink-body);
+  }
+
+  @media (width >= 768px) {
+    .how {
+      gap: --spacing(40);
+    }
+
+    .intro {
+      gap: --spacing(16);
+    }
+
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: --spacing(40) var(--col-gap);
+    }
+  }
+
+  /* The lead grows 16 → 17 → 18px, as on the first screen. */
+  @media (width >= 1024px) {
+    .lead {
+      max-width: min(var(--container-stage-text-max), var(--text-span));
+      font-size: calc(16px + var(--to-1280) + var(--to-1440));
+    }
+
+    .number {
+      font-size: calc(48px + 9 * var(--to-1280) + 7 * var(--to-1440));
+    }
+  }
+
+  @media (width >= 1280px) {
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: --spacing(32);
+    }
+  }
+</style>

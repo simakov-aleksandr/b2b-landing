@@ -1,0 +1,51 @@
+---
+/**
+ * A cross where two grid lines meet: two 1px lines, `cross-size` square,
+ * centred on the point given by `left` and `top` inside the parent.
+ * Its colour comes from `--cross-color`, which Grid sets per tone.
+ */
+interface Props {
+  left: string;
+  top?: string;
+}
+
+const { left, top = "0px" } = Astro.props;
+---
+
+<span
+  class="cross"
+  style={`left: ${left}; top: ${top}`}
+  aria-hidden="true"
+></span>
+
+<style>
+  .cross {
+    position: absolute;
+    width: var(--spacing-cross-size);
+    height: var(--spacing-cross-size);
+    margin: calc(var(--spacing-cross-size) / -2) 0 0
+      calc(var(--spacing-cross-size) / -2);
+    pointer-events: none;
+  }
+
+  .cross::before,
+  .cross::after {
+    position: absolute;
+    background: var(--cross-color, var(--color-line-cross));
+    content: "";
+  }
+
+  .cross::before {
+    top: 0;
+    left: calc(var(--spacing-cross-size) / 2);
+    width: 1px;
+    height: 100%;
+  }
+
+  .cross::after {
+    top: calc(var(--spacing-cross-size) / 2);
+    left: 0;
+    width: 100%;
+    height: 1px;
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import { contacts } from "../config";
+import { ru } from "../i18n/ru";
+import Button from "./Button.astro";
+
+/**
+ * The contact pair: write in Telegram, then book a call, always together and
+ * in this order, with the caption below. Side by side from 768px; below,
+ * the buttons stack and take the full width.
+ */
+interface Props {
+  tone?: "light" | "dark";
+  /**
+   * From 1024px the pair stands in one column of a parent grid, as in the
+   * dark banner: the buttons stack and fill the column, and the pair takes
+   * two rows of the grid, the buttons in the first and the caption in the
+   * second, so a heading beside it centres on the buttons alone.
+   */
+  column?: boolean;
+  class?: string;
+}
+
+const { tone = "light", column = false, class: className } = Astro.props;
+const t = ru.contactPair;
+---
+
+<div class:list={["pair", `tone-${tone}`, { column }, className]}>
+  <div class="buttons">
+    <Button href={contacts.telegram} tone={tone}>
+      {t.telegram}
+    </Button>
+    <Button href={contacts.booking} variant="secondary" tone={tone}>
+      {t.booking}
+    </Button>
+  </div>
+  <p class="caption type-caption">{t.caption}</p>
+</div>
+
+<style>
+  @reference "../styles/global.css";
+
+  .pair,
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+  }
+
+  .caption {
+    color: var(--color-ink-muted);
+  }
+
+  .tone-dark .caption {
+    color: var(--color-dark-muted);
+  }
+
+  @media (width >= 768px) {
+    .buttons {
+      flex-flow: row wrap;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .column {
+      display: grid;
+      grid-row: span 2;
+      grid-template-rows: subgrid;
+    }
+
+    .column .buttons {
+      flex-direction: column;
+    }
+  }
+</style>

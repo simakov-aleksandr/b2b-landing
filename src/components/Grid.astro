@@ -1,0 +1,236 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import Cross from "./Cross.astro";
+
+/**
+ * A section on the page-wide grid: vertical lines on the column edges,
+ * horizontal lines, and crosses where they meet. Two columns with a 16px
+ * frame on mobile and 24px from 768px, three columns with 40px from 1024px,
+ * no wider than 1440px.
+ * Spec: the design system's components/Grid/README.md.
+ *
+ * Page rows, from 1024px (owner, 2026-12-14): the first screen's rows run on
+ * down the whole page, every one as tall as --page-row, from the header line
+ * to the footer. Each section draws them in its own tone but counts them from
+ * the top of the page, so they carry on across sections; its own lines (rows,
+ * topLine, bottomLine) are left out there. The section is clipped to its box
+ * and lets its lines take the page (body) as their box.
+ */
+type Props = HTMLAttributes<"section"> & {
+  as?: "section" | "div" | "main" | "footer";
+  /** light: surface; gray: surface-gray (For founders); dark: ink (banner, footer). */
+  tone?: "light" | "gray" | "dark";
+  crosses?: boolean;
+  /**
+   * Rows of equal height inside the frame, as on the first screen: the frame
+   * starts under the header and ends one frame margin above the bottom edge,
+   * with a line on every row edge. 0: no rows, a line along the top edge only.
+   */
+  rows?: number;
+  /** The line along the top edge of a section without rows. */
+  topLine?: boolean;
+  /** A line along the bottom edge, as under the pinned header. */
+  bottomLine?: boolean;
+  /** The page rows from 1024px; off for the pinned header. */
+  pageRows?: boolean;
+};
+
+const {
+  as: Tag = "section",
+  tone = "light",
+  crosses = true,
+  rows = 0,
+  topLine = true,
+  bottomLine = false,
+  pageRows = true,
+  class: className,
+  ...rest
+} = Astro.props;
+
+// Positions are rounded up to whole pixels so 1px lines stay sharp: at 390
+// the middle column edge sits on 195, leaving columns of 179 and 178 as in
+// the design. Edge 3 exists only on desktop (three columns).
+const edges = [0, 1, 2, 3].map((i) => ({
+  i,
+  left: `round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`,
+}));
+
+const lines =
+  rows > 0
+    ? Array.from(
+        { length: rows + 1 },
+        (_, k) =>
+          `round(up, var(--frame-top) + ${k} * (100% - var(--frame-top) - var(--frame) - 1px) / ${rows}, 1px)`,
+      )
+    : [
+        ...(topLine ? ["0px"] : []),
+        ...(bottomLine ? ["calc(100% - 1px)"] : []),
+      ];
+---
+
+<Tag
+  class:list={[
+    "grid-section",
+    `tone-${tone}`,
+    { "page-rows": pageRows },
+    className,
+  ]}
+  {...rest}
+>
+  <div class="lines" aria-hidden="true">
+    {pageRows && <div class="rows" />}
+    {lines.map((top) => (
+      <div class="h" style={`top: ${top}`} />
+    ))}
+    {edges.map(({ i, left }) => (
+      <div class="edge" data-edge={i}>
+        <div class="v" style={`left: ${left}`} />
+        {crosses && (
+          <div class="line-crosses">
+            {lines.map((top) => (
+              <Cross left={left} top={top} />
+            ))}
+          </div>
+        )}
+        {pageRows && crosses && (
+          <div class="row-crosses" style={`left: ${left}`} />
+        )}
+      </div>
+    ))}
+  </div>
+  <div class="content">
+    <slot />
+  </div>
+</Tag>
+
+<style>
+  .grid-section {
+    --cols: 2;
+    --frame: var(--spacing-frame-x-m);
+    --frame-top: var(--spacing-header-h-m);
+    --line-color: var(--color-line);
+    --cross-color: var(--color-line-cross);
+
+    position: relative;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .tone-gray {
+    --line-color: var(--color-line-gray);
+
+    background: var(--color-surface-gray);
+  }
+
+  .tone-dark {
+    --line-color: var(--color-dark-line);
+    --cross-color: var(--color-dark-cross);
+
+    background: var(--color-ink);
+    color: var(--color-dark-text);
+  }
+
+  /*
+   * From 1440px the lines and the content stop growing and stand in the
+   * middle; the fields at the sides keep the background and nothing else.
+   */
+  .lines {
+    position: absolute;
+    z-index: 0;
+    inset: 0 max(0px, (100% - var(--container-page)) / 2);
+    pointer-events: none;
+  }
+
+  .v {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line-color);
+  }
+
+  .h {
+    position: absolute;
+    right: 0;
+    left: 0;
+    height: 1px;
+    background: var(--line-color);
+  }
+
+  .content {
+    position: relative;
+    z-index: 1;
+    max-width: var(--container-page);
+    margin-inline: auto;
+  }
+
+  [data-edge="3"] {
+    display: none;
+  }
+
+  .line-crosses {
+    display: contents;
+  }
+
+  .rows,
+  .row-crosses {
+    display: none;
+  }
+
+  @media (width >= 768px) {
+    .grid-section {
+      --frame: var(--spacing-frame-x-md);
+    }
+  }
+
+  @media (width >= 1024px) {
+    .grid-section {
+      --cols: 3;
+      --frame: var(--spacing-frame-x);
+      --frame-top: var(--spacing-header-h);
+    }
+
+    [data-edge="3"] {
+      display: contents;
+    }
+
+    .page-rows {
+      position: static;
+      clip-path: inset(0);
+    }
+
+    .page-rows .h,
+    .page-rows .line-crosses {
+      display: none;
+    }
+
+    /* A line on top of every row, the first one on the header line. */
+    .rows {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: linear-gradient(var(--line-color) 0 1px, transparent 0) 0
+        var(--spacing-header-h) / 100% var(--page-row) repeat-y;
+    }
+
+    /* A cross on every row line along a column edge, as Cross draws it. */
+    .row-crosses {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: block;
+      width: var(--spacing-cross-size);
+      margin-left: calc(var(--spacing-cross-size) / -2);
+      background:
+        linear-gradient(
+            var(--cross-color) 0 var(--spacing-cross-size),
+            transparent 0
+          )
+          calc(var(--spacing-cross-size) / 2)
+          calc(var(--spacing-header-h) - var(--spacing-cross-size) / 2) / 1px
+          var(--page-row) repeat-y,
+        linear-gradient(var(--cross-color) 0 1px, transparent 0) 0
+          var(--spacing-header-h) / 100% var(--page-row) repeat-y;
+    }
+  }
+</style>

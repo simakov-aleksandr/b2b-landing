@@ -1,0 +1,14 @@
+---
+/**
+ * Vercel Web Analytics, without cookies (the footer says so), and no
+ * @astrojs/vercel adapter (spec decision 9). The script it adds,
+ * /_vercel/insights/script.js, is served only by Vercel once Web Analytics is
+ * on for the project. Base.astro renders this on the live site's builds only.
+ */
+---
+
+<script>
+  import { inject } from "@vercel/analytics";
+
+  inject();
+</script>

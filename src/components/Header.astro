@@ -1,0 +1,273 @@
+---
+import { ru } from "../i18n/ru";
+import Grid from "./Grid.astro";
+
+/**
+ * The header above the frame, pinned to the top of the window: the logo and
+ * the anchor nav from 1024px, the logo and the menu button below. It is a strip
+ * of the grid with a line and crosses along its bottom edge, so on the first
+ * screen it draws the frame's top line, and further down it keeps the grid.
+ * The mobile menu is a native modal <dialog>: Esc closes it, and so does a tap
+ * on any of its links. Its buttons open and close it through invoker commands,
+ * so they work before the script loads and without it; the script keeps
+ * aria-expanded, closes the menu on a link and covers older browsers.
+ */
+const t = ru.header;
+const links = Object.entries(t.nav).map(([id, label]) => ({
+  href: `#${id}`,
+  label,
+}));
+---
+
+<header class="header">
+  <Grid as="div" topLine={false} bottomLine pageRows={false} class="h-full">
+    <div class="bar">
+      <a href="/" class="logo type-logo">
+        {t.logo}
+      </a>
+      <nav aria-label={t.navLabel} class="nav type-nav">
+        {links.map(({ href, label }) => (
+          <a href={href}>{label}</a>
+        ))}
+      </nav>
+      <button
+        type="button"
+        class="icon-button menu-open"
+        aria-label={t.openMenu}
+        aria-haspopup="dialog"
+        aria-controls="menu"
+        aria-expanded="false"
+        commandfor="menu"
+        command="show-modal"
+        data-menu-open
+      >
+        <svg
+          aria-hidden="true"
+          width="26"
+          height="14"
+          viewBox="0 0 26 14"
+          stroke="currentColor"
+          stroke-width="2"
+        >
+          <path d="M0 1h26M0 7h26M0 13h26"></path>
+        </svg>
+      </button>
+    </div>
+  </Grid>
+</header>
+
+<dialog id="menu" class="menu" aria-label={t.menuLabel} data-menu>
+  <div class="bar">
+    <a href="/" class="logo type-logo">
+      {t.logo}
+    </a>
+    <button
+      type="button"
+      class="icon-button"
+      aria-label={t.closeMenu}
+      autofocus
+      commandfor="menu"
+      command="close"
+      data-menu-close
+    >
+      <svg
+        aria-hidden="true"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M5 5 19 19"></path>
+        <path d="M19 5 5 19"></path>
+      </svg>
+    </button>
+  </div>
+  <nav aria-label={t.navLabel} class="menu-nav">
+    {links.map(({ href, label }) => (
+      <a href={href} class="type-h1-m">
+        {label}
+      </a>
+    ))}
+  </nav>
+</dialog>
+
+<script>
+  const menu = document.querySelector<HTMLDialogElement>("[data-menu]");
+  const openButton =
+    document.querySelector<HTMLButtonElement>("[data-menu-open]");
+
+  if (menu && openButton) {
+    // Runs before the button's own command, which then finds the menu open.
+    openButton.addEventListener("click", () => {
+      if (!menu.open) menu.showModal();
+      openButton.setAttribute("aria-expanded", "true");
+    });
+
+    // Fires for every way out: Esc, the close button, a link.
+    menu.addEventListener("close", () => {
+      openButton.setAttribute("aria-expanded", "false");
+    });
+
+    // A link closes the menu and then goes on to its section.
+    menu.addEventListener("click", (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest("a, [data-menu-close]")
+      ) {
+        menu.close();
+      }
+    });
+
+    // The desktop header has no menu button: do not leave the menu open there.
+    matchMedia("(width >= 1024px)").addEventListener("change", (event) => {
+      if (event.matches) menu.close();
+    });
+  }
+</script>
+
+<style>
+  @reference "../styles/global.css";
+
+  /*
+   * The line under the header sits on header-h, where the frame starts. The
+   * header cuts its crosses at its bottom edge: on the first screen the frame's
+   * own crosses draw the lower halves; further down nothing hangs over the page.
+   */
+  .header {
+    position: fixed;
+    overflow: clip;
+    z-index: 10;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: calc(var(--spacing-header-h-m) + 1px);
+  }
+
+  /*
+   * Below 1024px the logo lines up with the text of the first screen: inset-m
+   * from the edges, or the text column centred on wider screens. The icon
+   * button's box reaches 4px past the text, so its lines end where the text does.
+   */
+  .bar {
+    --inset: max(
+      var(--spacing-inset-m),
+      (100% - var(--container-text-column)) / 2
+    );
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: --spacing(24);
+    height: var(--spacing-header-h-m);
+    padding: 0 calc(var(--inset) - --spacing(4)) 0 var(--inset);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-hit-min);
+    color: var(--color-ink);
+  }
+
+  a:hover {
+    color: var(--color-ink-muted);
+  }
+
+  /* The logo and the nav hide the grid lines that run under them. */
+  .logo,
+  .nav {
+    background: var(--color-surface);
+  }
+
+  .logo {
+    text-decoration: none;
+  }
+
+  .nav {
+    display: none;
+    align-items: center;
+    gap: --spacing(40);
+  }
+
+  .nav a {
+    text-decoration: underline;
+    text-underline-offset: --spacing(6);
+  }
+
+  .icon-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    width: var(--spacing-hit-min);
+    height: var(--spacing-hit-min);
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    cursor: pointer;
+  }
+
+  .menu {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-surface);
+    color: var(--color-ink);
+  }
+
+  .menu-nav {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+    padding: var(--spacing-inset-m)
+      max(var(--spacing-inset-m), (100% - var(--container-text-column)) / 2);
+  }
+
+  .menu-nav a {
+    display: flex;
+    min-height: --spacing(56);
+    text-decoration: none;
+  }
+
+  @media (width >= 1024px) {
+    .header {
+      height: calc(var(--spacing-header-h) + 1px);
+    }
+
+    .bar {
+      height: var(--spacing-header-h);
+      margin: 0 var(--spacing-frame-x);
+      padding: 0 --spacing(24);
+    }
+
+    /*
+     * Keeps the place of the EN switch, left out until English copy exists
+     * (spec decision 7), so the nav stays where the Main artboard has it.
+     */
+    .bar::after {
+      width: var(--spacing-hit-min);
+      content: "";
+    }
+
+    /* 32px at 1024, 40px from 1280 (canvas note on intermediate widths). */
+    .nav {
+      display: flex;
+      gap: clamp(
+        --spacing(32),
+        --spacing(32) + (100vw - 1024px) / 32,
+        --spacing(40)
+      );
+    }
+
+    .menu-open {
+      display: none;
+    }
+  }
+</style>

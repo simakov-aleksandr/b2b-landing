@@ -1,0 +1,51 @@
+---
+import { ru } from "../i18n/ru";
+import AfterSceneSection from "./AfterSceneSection.astro";
+import StrikeList from "./StrikeList.astro";
+
+/**
+ * What I don't do: the heading in h2-sm and the struck-out list, the only
+ * place where line-cross is a text colour.
+ * h2-sm: 28px at 390, 32px at 768, 28px at 1024, 36px at 1280, 40px at 1440.
+ */
+const t = ru.notDoing;
+---
+
+<AfterSceneSection aria-labelledby="not-doing-title">
+  <div class="not-doing">
+    <h2 id="not-doing-title" class="type-h2-sm-m">
+      {t.title}
+    </h2>
+    <StrikeList items={t.items} />
+  </div>
+</AfterSceneSection>
+
+<style>
+  @reference "../styles/global.css";
+
+  .not-doing {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(20);
+  }
+
+  h2 {
+    font-size: calc(28px + 4 * var(--to-768));
+  }
+
+  @media (width >= 768px) {
+    .not-doing {
+      gap: --spacing(24);
+    }
+  }
+
+  @media (width >= 1024px) {
+    .not-doing {
+      gap: calc(24px + 4 * var(--to-1440));
+    }
+
+    h2 {
+      font-size: calc(28px + 8 * var(--to-1280) + 4 * var(--to-1440));
+    }
+  }
+</style>

@@ -1,0 +1,56 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+/**
+ * The small capitals line above a heading: a stage name, «Для фаундеров»,
+ * the footer's column headings, the founders table's column headings. The
+ * text is written normally and set in capitals by CSS, so screen readers read
+ * it as words.
+ * Spec: the design system's components/Eyebrow/README.md and index.d.ts.
+ */
+type Props = HTMLAttributes<"th"> & {
+  /**
+   * The element: `h2` for the footer's columns, `h3` for the story's examples,
+   * `th` in the founders table.
+   */
+  as?: "div" | "p" | "h2" | "h3" | "th";
+  /** md: eyebrow from 1024px, eyebrow-m below; sm: eyebrow-m at every width. */
+  size?: "md" | "sm";
+  /** light: ink-muted; dark: dark-text, on ink. */
+  tone?: "light" | "dark";
+};
+
+const {
+  as: Tag = "div",
+  size = "md",
+  tone = "light",
+  class: className,
+  ...rest
+} = Astro.props;
+---
+
+<Tag
+  class:list={[
+    "eyebrow",
+    size === "md" ? "type-eyebrow-m lg:type-eyebrow" : "type-eyebrow-m",
+    `tone-${tone}`,
+    className,
+  ]}
+  {...rest}
+>
+  <slot />
+</Tag>
+
+<style>
+  .eyebrow {
+    text-transform: uppercase;
+  }
+
+  .tone-light {
+    color: var(--color-ink-muted);
+  }
+
+  .tone-dark {
+    color: var(--color-dark-text);
+  }
+</style>

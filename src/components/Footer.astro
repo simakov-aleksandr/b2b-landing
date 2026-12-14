@@ -1,0 +1,137 @@
+---
+import { company, contacts } from "../config";
+import { ru } from "../i18n/ru";
+import AfterSceneSection from "./AfterSceneSection.astro";
+import Eyebrow from "./Eyebrow.astro";
+
+/**
+ * The footer (#contacts), on ink: contacts, company details and a note on
+ * data, in three columns from 1024px, two on tablets and one on mobile; under
+ * them the name display in dark-name, from frame line to frame line.
+ */
+const t = ru.footer;
+---
+
+<AfterSceneSection as="footer" id="contacts" tone="dark" space="footer">
+  <div class="cols type-body-sm">
+    <div class="col">
+      <Eyebrow as="h2" tone="dark" class="pb-8">
+        {t.contact}
+      </Eyebrow>
+      {/* role="list": Safari drops the list role of a list without bullets. */}
+      <ul role="list">
+        <li>
+          <a href={contacts.telegram} target="_blank" rel="noopener">
+            {t.telegram}: {contacts.telegramHandle}
+          </a>
+        </li>
+        <li>
+          <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+        </li>
+      </ul>
+    </div>
+    <div class="col text">
+      <Eyebrow as="h2" tone="dark" class="pb-8">
+        {t.details}
+      </Eyebrow>
+      <p>{company.name}</p>
+      <p>{company.address}</p>
+      <p>
+        {t.registryNumber}: {company.registryNumber}
+      </p>
+      <p>
+        {t.taxNumber}: {company.taxNumber}
+      </p>
+    </div>
+    <div class="col text">
+      <Eyebrow as="h2" tone="dark" class="pb-8">
+        {t.data}
+      </Eyebrow>
+      <p>{t.dataText}</p>
+    </div>
+  </div>
+  <div class="name type-name-display" aria-hidden="true">
+    <span class="type-name-display">{ru.nameDisplay}</span>
+  </div>
+</AfterSceneSection>
+
+<style>
+  @reference "../styles/global.css";
+
+  .cols {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(32);
+  }
+
+  .col {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .text {
+    gap: --spacing(6);
+    color: var(--color-dark-muted);
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--spacing-hit-min);
+    color: var(--color-dark-text);
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  a:hover {
+    color: var(--color-dark-link-hover);
+  }
+
+  a:focus-visible {
+    outline-color: var(--color-dark-text);
+  }
+
+  /*
+   * From frame line to frame line. «СИМАКОВ» is 4.9 times as wide as its size
+   * (mobile), and the wider artboards leave a margin, 5.075 times; it is never
+   * larger than name-display. The span carries the text style too, so its
+   * letter-spacing follows its own size.
+   */
+  .name {
+    --name-ratio: 4.9;
+
+    margin: --spacing(48) calc(var(--frame) - var(--pad-r)) 0
+      calc(var(--frame) - var(--pad-l));
+    container-type: inline-size;
+    color: var(--color-dark-name);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  .name span {
+    display: block;
+    font-size: min(1em, 100cqw / var(--name-ratio));
+  }
+
+  @media (width >= 768px) {
+    .cols {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+
+    .name {
+      --name-ratio: 5.075;
+    }
+  }
+
+  @media (width >= 1024px) {
+    .cols {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .name {
+      margin-top: calc(48px + 8 * var(--to-1280));
+    }
+  }
+</style>

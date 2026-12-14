@@ -1,0 +1,258 @@
+---
+import { ru } from "../i18n/ru";
+import ChipChain from "./ChipChain.astro";
+import Eyebrow from "./Eyebrow.astro";
+import Grid from "./Grid.astro";
+import PriceRow from "./PriceRow.astro";
+import Scene from "./Scene.astro";
+import Stage from "./Stage.astro";
+
+/**
+ * The story after the first screen: four stages, from copying by hand to a
+ * process that runs by itself, beside the scene. Every word is in the HTML;
+ * without JavaScript the scene stays at stage 1. The scene's script watches
+ * the stage headings inside `data-stages`.
+ * Spec: the StageDesktop1–4 and StageMobile1–4 artboards; W1280Stage4,
+ * W1024Stage4 and W768Stage4 for the widths between.
+ *
+ * Mobile and tablet: the scene is a strip pinned under the header, the stages
+ * follow in one column. Desktop: the scene is pinned in the first column, the
+ * stages take the other two.
+ *
+ * Text sizes follow the artboards where the design system has the style: the
+ * stage text 16px below 1024, then 16 → 17 → 18px at 1024, 1280, 1440; the
+ * examples 16/15px below 1024 and 18/16px from 1024. Where it has none, the
+ * nearest style: the examples' bold line is a label (16 and 18 drawn), the
+ * comparison's heading fact-m → fact like Fact (24 → 30 drawn).
+ */
+const t = ru.story;
+const { manual, assistant, services, automation } = t;
+const { compare } = automation;
+---
+
+<Grid as="div" topLine={false}>
+  <div class="story">
+    <div class="inner">
+      <div class="scene-slot">
+        <Scene />
+      </div>
+
+      <div class="stages" data-stages>
+        <Stage stage={1} eyebrow={manual.eyebrow} title={manual.title}>
+          <p class="text type-body lg:type-lead">{manual.text}</p>
+          <ChipChain items={manual.chain} label={manual.chainLabel} />
+        </Stage>
+
+        <Stage stage={2} eyebrow={assistant.eyebrow} title={assistant.title}>
+          {assistant.text.map((text) => (
+            <p class="text type-body lg:type-lead">{text}</p>
+          ))}
+          <PriceRow class="mt-8" label={assistant.price.label}>
+            {assistant.price.amount}
+          </PriceRow>
+        </Stage>
+
+        <Stage stage={3} eyebrow={services.eyebrow} title={services.title}>
+          {services.text.map((text) => (
+            <p class="text type-body lg:type-lead">{text}</p>
+          ))}
+          <div class="example">
+            <Eyebrow as="h3" size="sm">
+              {services.example.eyebrow}
+            </Eyebrow>
+            <p class="type-body lg:type-lead">{services.example.text}</p>
+          </div>
+          <PriceRow class="mt-8" label={services.price.label}>
+            {services.price.amount}
+          </PriceRow>
+        </Stage>
+
+        <Stage stage={4} eyebrow={automation.eyebrow} title={automation.title}>
+          <p class="text type-body lg:type-lead">{automation.text}</p>
+          {automation.examples.map((example) => (
+            <div class="example">
+              <Eyebrow as="h3" size="sm">
+                {example.eyebrow}
+              </Eyebrow>
+              {"title" in example && <p class="type-label">{example.title}</p>}
+              <div class="example-text type-body-sm lg:type-body">
+                {example.text.map((text) => (
+                  <p>{text}</p>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div class="compare">
+            <h3 class="compare-title type-fact-m">{compare.title}</h3>
+            <p class="compare-text type-body lg:type-lead">{compare.text}</p>
+            {/* role="list": Safari drops the list role of a list without bullets. */}
+            <ol role="list" class="rules">
+              {compare.rules.map((rule, i) => (
+                <li class="rule">
+                  <span
+                    class="rule-number type-h2-m md:type-h2-sm"
+                    aria-hidden="true"
+                  >
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div class="rule-body">
+                    <h4 class="type-label">{rule.title}</h4>
+                    <p class="type-body-sm">{rule.text}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+          <PriceRow class="mt-8" label={automation.price.label}>
+            {automation.price.amount}
+          </PriceRow>
+          <PriceRow
+            class="mt-8"
+            label={automation.support.label}
+            description={automation.support.description}
+          >
+            {automation.support.amount}
+          </PriceRow>
+        </Stage>
+      </div>
+    </div>
+  </div>
+</Grid>
+
+<style>
+  @reference "../styles/global.css";
+
+  /* 100cqw below is the story's width, without the fields past 1440px. */
+  .story {
+    container-type: inline-size;
+  }
+
+  /* Mobile and tablet: the strip pins to the whole story, not to a wrapper. */
+  .scene-slot {
+    display: contents;
+  }
+
+  .text {
+    color: var(--color-ink-body);
+  }
+
+  /* The examples: a white card in a line frame, with rounded corners. */
+  .example {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(10);
+    padding: calc(18px + 2 * var(--to-768));
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    color: var(--color-ink-body);
+  }
+
+  .example-text {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  /* «Ассистент или автоматизация?»: the ink card with its three rules. */
+  .compare {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(14);
+    padding: calc(24px + 4 * var(--to-768));
+    border-radius: var(--radius-card);
+    background: var(--color-ink);
+    color: var(--color-dark-text);
+  }
+
+  /* fact-m and fact at the artboard widths, as in Fact (24 and 30 drawn). */
+  .compare-title {
+    font-size: calc(22px + 3 * var(--to-768));
+  }
+
+  .compare-text,
+  .rule-body p {
+    color: var(--color-dark-muted);
+  }
+
+  .rules {
+    display: grid;
+    gap: --spacing(20);
+    margin-top: --spacing(10);
+  }
+
+  .rule,
+  .rule-body {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  /* From 768px to 1439px each rule is a row: the number, then the text. */
+  @media (width >= 768px) {
+    .rule {
+      display: grid;
+      grid-template-columns: --spacing(64) minmax(0, 1fr);
+      column-gap: --spacing(16);
+      padding-top: --spacing(20);
+      border-top: 1px solid var(--color-dark-line);
+    }
+  }
+
+  /*
+   * Desktop: the scene's column runs from the frame line to the first column
+   * edge, the stages from there to the last frame line. --line-1 is Grid's
+   * first column edge; 100cqw carries a float error (1440 comes out a hair
+   * over), which rounding up would turn into a whole pixel, hence the 0.01px.
+   */
+  @media (width >= 1024px) {
+    .inner {
+      --indent: calc(24px + 8 * var(--to-1280) + 8 * var(--to-1440));
+      --line-1: round(
+        up,
+        var(--frame) + (100cqw - 2 * var(--frame) - 1px) / 3 - 0.01px,
+        1px
+      );
+
+      display: grid;
+      grid-template-columns:
+        calc(var(--line-1) - var(--frame) - 1px)
+        minmax(0, 1fr);
+      padding: 0 var(--frame) 0 calc(var(--frame) + 1px);
+    }
+
+    .scene-slot {
+      display: block;
+    }
+
+    .text {
+      font-size: calc(16px + var(--to-1280) + var(--to-1440));
+    }
+
+    .example {
+      padding: --spacing(24);
+    }
+
+    .compare {
+      padding: --spacing(32);
+    }
+
+    .compare-title {
+      font-size: calc(22px + 3 * var(--to-1280) + 3 * var(--to-1440));
+    }
+  }
+
+  /* Three rules side by side only from 1440px (canvas note). */
+  @media (width >= 1440px) {
+    .rules {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: --spacing(24);
+    }
+
+    .rule {
+      display: flex;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+</style>

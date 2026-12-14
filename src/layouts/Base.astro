@@ -1,0 +1,70 @@
+---
+import { Font } from "astro:assets";
+import { VERCEL_ENV } from "astro:env/server";
+import Analytics from "../components/Analytics.astro";
+import "../styles/global.css";
+
+interface Props {
+  /** The copy module's `meta`: an Open Graph locale such as ru_RU, title and description. */
+  meta: {
+    locale: string;
+    title: string;
+    description: string;
+  };
+}
+
+const { locale, title, description } = Astro.props.meta;
+const lang = locale.split("_")[0];
+
+// The production address, in dev and preview too: canonical and og:url point there.
+const site = Astro.site;
+if (!site) throw new Error("Set `site` in astro.config.mjs.");
+const canonical = new URL(Astro.url.pathname, site).href;
+
+/*
+ * The browser's toolbar takes the color of the header: the surface token in
+ * global.css. A meta tag cannot read a CSS variable, so it is written out here.
+ */
+const themeColor = "#fff";
+
+/*
+ * Analytics counts the live site only: Vercel's production builds. Local
+ * builds, `astro preview`, the dev server and Vercel's preview deployments
+ * leave the script out of the page.
+ */
+const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content={themeColor} />
+    {/* No og:image yet: the social preview image is out of scope (spec). */}
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={site.hostname} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={locale} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <!-- Preload only the faces the first screen draws first: Cyrillic headings and body text. -->
+    <Font
+      cssVariable="--font-inter-tight"
+      preload={[{ weight: 800, subset: "cyrillic" }]}
+    />
+    <Font
+      cssVariable="--font-inter"
+      preload={[{ weight: 400, subset: "cyrillic" }]}
+    />
+  </head>
+  <body>
+    <slot />
+    {liveSite && <Analytics />}
+  </body>
+</html>

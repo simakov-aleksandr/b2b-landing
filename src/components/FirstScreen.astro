@@ -1,0 +1,332 @@
+---
+import { Image } from "astro:assets";
+import portrait from "../assets/portrait.webp";
+import { ru } from "../i18n/ru";
+import ContactPair from "./ContactPair.astro";
+import Grid from "./Grid.astro";
+
+/**
+ * The first screen: one window tall, three rows in the frame. The text and the
+ * contact pair press against the bottom of the frame. The control points are
+ * the artboards at 1440, 1280, 1024, 768 and 390; sizes between them stretch
+ * (canvas note on intermediate widths). The screen is never taller than the
+ * artboards' proportion allows: 844/390 of its width on mobile, 1024/768 from
+ * 768px, 768/1024 from 1024px; in a taller window the page goes on below it.
+ *
+ * Desktop, from 1024px: the name display sits in the middle of row 1. The
+ * portrait stands on the bottom of the window, from the middle of the screen
+ * but never left of 600px, 680px wide at most; its top stays at least 8px under
+ * the middle of row 1, and its head stays inside the frame, the rest of it may
+ * run off the right edge. Its bottom fades out from the top of the text's
+ * last line, the caption under the buttons, and is gone at the frame's bottom
+ * line, so no hard edge shows as the page scrolls. The text rises no higher than 16px under the second
+ * line; where it does not fit, its gaps close up from 24 to 16, then the
+ * heading loses up to 4px and the lead goes down to 16px.
+ *
+ * Mobile and tablet: the name display stands at the top, its letters 28px
+ * under the header line and as wide as the header's text. The portrait hangs
+ * a cross-size under the header line, centred behind it, 187px wide at most at
+ * 390px and 514px from 768px; it shrinks to stay 24px above the text and hides
+ * before it gets too small, the name with it: on a 390px wide screen, under
+ * about 750px tall. It ends at the waist, its bottom fading out over 38% of
+ * its height.
+ *
+ * The fade is variant A of the canvas's photo crop prototype, now in every
+ * Main artboard: a mask from transparent to opaque through 16%, 50% and 84%.
+ * The desktop artboards fade 26% of the photo's height; the owner asked for
+ * it to rise no higher than the text's last line (2026-12-14).
+ */
+const t = ru.firstScreen;
+---
+
+<Grid as="section" rows={3} aria-labelledby="first-screen-title">
+  <div
+    class="screen"
+    style={`--portrait-ratio: ${portrait.width / portrait.height}`}
+  >
+    <div class="stage">
+      <div class="name type-name-display" aria-hidden="true">
+        <span class="type-name-display">{ru.nameDisplay}</span>
+      </div>
+      <div class="photo">
+        <Image
+          src={portrait}
+          alt={t.portraitAlt}
+          widths={[187, 374, 514, 680, portrait.width]}
+          sizes="(width >= 1024px) 680px, (width >= 768px) 514px, max(187px, 86.5vw - 150px)"
+          loading="eager"
+          fetchpriority="high"
+          class="block h-auto w-full"
+        />
+      </div>
+    </div>
+    <div class="text">
+      <div class="heading">
+        <p class="kicker type-kicker">{t.kicker}</p>
+        <h1 id="first-screen-title" class="type-h1-m lg:type-h1">
+          {t.title}
+        </h1>
+      </div>
+      <p class="lead type-body lg:type-lead">{t.lead}</p>
+      <ContactPair class="mt-4 lg:mt-0" />
+    </div>
+  </div>
+</Grid>
+
+<style>
+  @reference "../styles/global.css";
+
+  /*
+   * Grid sets --frame-top and --frame. --screen-h is the screen's height: the
+   * window's, up to the artboards' proportion. --row-h is one of its rows.
+   * --inset is where the header's text stands: inset-m from the edges, or the
+   * text column centred on wider screens.
+   */
+  .screen {
+    --screen-h: min(100svh, 100vw * 844 / 390);
+    --row-h: calc(
+      (var(--screen-h) - var(--frame-top) - var(--frame) - 1px) / 3
+    );
+    --inset: max(
+      var(--spacing-inset-m),
+      (100% - var(--container-text-column)) / 2
+    );
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: var(--screen-h);
+    padding: calc(var(--frame-top) + var(--spacing-cross-size)) 0
+      var(--spacing-inset-m);
+
+    /* On narrow desktops the portrait runs off the right edge. */
+    overflow-x: clip;
+  }
+
+  /*
+   * The portrait's slot: all the height the text leaves, from a cross-size
+   * under the header down to the text. In it (100cqh is its height):
+   * - --photo-max, the widest the portrait gets: 187px at 390px, 514px at 768px;
+   * - --photo-h, the portrait's height: up to --photo-max wide, and 24px short
+   *   of the text at most.
+   */
+  .stage {
+    --photo-max: clamp(187px, 187px + (100vw - 390px) * 327 / 378, 514px);
+    --photo-h: min(
+      100cqh - --spacing(24),
+      var(--photo-max) / var(--portrait-ratio)
+    );
+
+    position: relative;
+    flex: 1 1 0;
+    min-height: 0;
+    container-type: size;
+  }
+
+  /*
+   * The fade: transparent up to --fade-from above the photo's bottom, opaque
+   * --fade higher (a share of its height, or a length), the grid showing
+   * through in between.
+   */
+  .photo {
+    --fade-from: 0px;
+    --fade: 38%;
+
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: calc(var(--photo-h) * var(--portrait-ratio));
+    translate: -50% 0;
+    mask-image: linear-gradient(
+      to top,
+      transparent var(--fade-from),
+      rgb(0 0 0 / 16%) calc(var(--fade-from) + var(--fade) / 4),
+      rgb(0 0 0 / 50%) calc(var(--fade-from) + var(--fade) / 2),
+      rgb(0 0 0 / 84%) calc(var(--fade-from) + var(--fade) * 3 / 4),
+      #000 calc(var(--fade-from) + var(--fade))
+    );
+  }
+
+  /*
+   * Under 120px tall, about two thirds of its full height, the portrait hides,
+   * and the name with it, so the text never runs into it: on a 390px wide
+   * screen, under about 750px tall.
+   */
+  @container (height < 144px) {
+    .photo,
+    .name {
+      display: none;
+    }
+  }
+
+  /*
+   * As wide as the header's text, the letters 28px under the header line (the
+   * slot starts a cross-size under it). «СИМАКОВ» is 4.9 times as wide as its
+   * size, so 4.9 fills the width.
+   */
+  .name {
+    --name-ratio: 4.9;
+
+    position: absolute;
+    top: calc(var(--spacing-inset-m) - var(--spacing-cross-size));
+    right: var(--inset);
+    left: var(--inset);
+    container-type: inline-size;
+    color: var(--color-surface-gray);
+    text-align: center;
+    white-space: nowrap;
+  }
+
+  /*
+   * 1em is the name-display size; below it, the name fits the width and row 1.
+   * The span carries the text style too: letter-spacing in em is fixed where
+   * it is declared, so an inherited one stays 268px's and runs the letters
+   * together at a smaller size. The box is trimmed to the capitals.
+   */
+  .name span {
+    display: block;
+    font-size: min(1em, 100cqw / var(--name-ratio), var(--row-h) / 0.86);
+    text-box: trim-both cap alphabetic;
+  }
+
+  .text {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+    padding-inline: var(--inset);
+  }
+
+  .heading {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(8);
+  }
+
+  .kicker {
+    color: var(--color-ink-muted);
+  }
+
+  /* h1-m at 390px, 42px at 768px, and on up to the desktop size at 1024px. */
+  h1 {
+    font-size: max(34px, 34px + (100vw - 390px) * 8 / 378);
+  }
+
+  .lead {
+    color: var(--color-ink-body);
+  }
+
+  @media (width >= 768px) {
+    .screen {
+      --screen-h: min(100svh, 100vw * 1024 / 768);
+
+      padding-bottom: calc(var(--frame) + 1px + var(--spacing-inset-m));
+    }
+
+    .text {
+      gap: --spacing(16);
+    }
+
+    .heading {
+      gap: --spacing(10);
+    }
+  }
+
+  @media (width >= 1024px) {
+    /*
+     * The heading and the lead grow with the screen up to their 1440 sizes.
+     * --short is how much taller the text is than its room, with full gaps:
+     * one line of kicker, the heading in 3 lines (8.25em wide), the lead in 4
+     * (text-max wide), the buttons, the caption and gaps of 12, 24, 24 and 12.
+     * The room runs from 16px under the second line to the text's bottom edge.
+     * What does not fit comes first out of the gaps (18px in all), then out of
+     * the heading (up to 4px, 12.6px over 3 lines), then out of the lead.
+     */
+    .screen {
+      --screen-h: min(100svh, min(100vw, var(--container-page)) * 768 / 1024);
+      --h1: min(68px, 4.72vw);
+      --lead: clamp(16px, 16px + (100vw - 1024px) / 208, 18px);
+      --short: max(
+        0px,
+        168.6px + 3.15 * var(--h1) + 6 * var(--lead) -
+          (
+            var(--screen-h) - var(--frame-top) - var(--row-h) - var(--frame) -
+              36px
+          )
+      );
+      --short-after-gaps: max(0px, var(--short) - 18px);
+      --short-after-h1: max(0px, var(--short-after-gaps) - 12.6px);
+
+      /* The text's bottom edge, above the screen's: the fade reads it too. */
+      --text-bottom: calc(var(--frame) + --spacing(20));
+
+      padding: calc(var(--frame-top) + --spacing(28)) 0 var(--text-bottom);
+    }
+
+    .stage {
+      display: contents;
+    }
+
+    /*
+     * Across the frame, 4px under the middle of row 1, as the artboards draw
+     * it; they leave a margin, so the width is 5.075 times the size.
+     */
+    .name {
+      --name-ratio: 5.075;
+
+      top: calc(
+        var(--frame-top) + (100% - var(--frame-top) - var(--frame) - 1px) / 6 +
+          --spacing(4)
+      );
+      right: var(--frame);
+      left: var(--frame);
+      translate: 0 -50%;
+    }
+
+    .name span {
+      text-box: normal;
+    }
+
+    /*
+     * The head ends at 0.674 of the portrait's width: 0.677 keeps it in the
+     * frame. The fade runs from the frame's bottom line up to the top of the
+     * caption's line (type-caption: 14px × 1.4): 41px to 79.6px up at 1440.
+     */
+    .photo {
+      --fade-from: calc(var(--frame) + 1px);
+      --fade: calc(var(--text-bottom) + 14px * 1.4 - var(--fade-from));
+
+      top: auto;
+      bottom: 0;
+      left: max(50%, 600px);
+      width: min(
+        680px,
+        (var(--screen-h) - var(--frame-top) - var(--row-h) / 2 - --spacing(8)) *
+          var(--portrait-ratio),
+        (100% - var(--frame) - max(50%, 600px)) / 0.677
+      );
+      translate: none;
+    }
+
+    .text {
+      gap: calc(--spacing(24) - min(--spacing(8), var(--short) * 8 / 18));
+      max-width: var(--container-text-column);
+      margin: auto 0 0 calc(var(--frame) + --spacing(28));
+      padding: 0;
+    }
+
+    .heading {
+      gap: calc(--spacing(12) - min(--spacing(2), var(--short) / 9));
+    }
+
+    h1 {
+      max-width: 8.25em;
+      font-size: calc(var(--h1) - min(4px, var(--short-after-gaps) / 3.15));
+    }
+
+    .lead {
+      max-width: var(--container-text-max);
+      font-size: max(16px, var(--lead) - var(--short-after-h1) / 6);
+    }
+  }
+</style>

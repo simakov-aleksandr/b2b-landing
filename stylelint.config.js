@@ -11,6 +11,11 @@ export default {
     ],
     // `--theme(--color-x)` takes a bare custom property name.
     "custom-property-no-missing-var-function": null,
+    // Kebab-case, plus Tailwind v4 namespace resets in @theme: `--color-*: initial`.
+    "custom-property-pattern": [
+      "^[a-z][a-z0-9]*(-[a-z0-9]+)*(-\\*)?$",
+      { message: "Expected custom property name to be kebab-case" },
+    ],
   },
   overrides: [
     {

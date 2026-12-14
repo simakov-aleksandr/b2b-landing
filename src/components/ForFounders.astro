@@ -1,0 +1,259 @@
+---
+import { contacts } from "../config";
+import { ru } from "../i18n/ru";
+import AfterSceneSection from "./AfterSceneSection.astro";
+import Button from "./Button.astro";
+import Eyebrow from "./Eyebrow.astro";
+import Fact from "./Fact.astro";
+import PriceRow from "./PriceRow.astro";
+
+/**
+ * For founders (#product), on surface-gray: what I fix and where I have done
+ * it, the audit and production work, and a Telegram button.
+ *
+ * «Что исправляю и где уже делал» is a real table from 1024px, its columns on
+ * the grid's columns. Below, the artboards draw one card per symptom with its
+ * own column labels, so the cards are a list with the same content, and only
+ * one of the two is shown: the other is display: none and stays out of the
+ * accessibility tree.
+ */
+const t = ru.founders;
+const cases = t.cases;
+
+/**
+ * The column headings are Eyebrow's own th elements, out of reach of this
+ * component's scoped styles: they keep the column gap on their right, like
+ * every cell, and stand 28px above the first row.
+ */
+const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
+---
+
+<AfterSceneSection id="product" tone="gray" aria-labelledby="product-title">
+  <div class="founders">
+    <div class="intro">
+      <Eyebrow>{t.eyebrow}</Eyebrow>
+      <h2 id="product-title" class="type-h2-fluid">
+        {t.title}
+      </h2>
+      <p class="lead type-body lg:type-lead">{t.lead}</p>
+    </div>
+
+    <div class="cases">
+      <table>
+        <caption>
+          <h3 class="type-subhead">{cases.title}</h3>
+        </caption>
+        <thead>
+          <tr>
+            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
+              {cases.symptom}
+            </Eyebrow>
+            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
+              {cases.fix}
+            </Eyebrow>
+            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
+              {cases.proof}
+            </Eyebrow>
+          </tr>
+        </thead>
+        <tbody>
+          {cases.rows.map((row) => (
+            <tr>
+              <th scope="row" class="type-label">
+                {row.symptom}
+              </th>
+              <td class="type-body">{row.fix}</td>
+              <td>
+                <Fact value={row.fact}>{row.proof}</Fact>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <div class="cards">
+        <h3 class="type-subhead">{cases.title}</h3>
+        {/* role="list": Safari drops the list role of a list without bullets. */}
+        <ul role="list">
+          {cases.rows.map((row) => (
+            <li class="card">
+              <h4 class="type-label">{row.symptom}</h4>
+              <div class="card-cells">
+                <div class="cell">
+                  <Eyebrow size="sm">{cases.fix}</Eyebrow>
+                  <p class="fix type-body-sm">{row.fix}</p>
+                </div>
+                <div class="cell">
+                  <Eyebrow size="sm">{cases.proof}</Eyebrow>
+                  <Fact value={row.fact}>{row.proof}</Fact>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <div class="rows">
+      <PriceRow label={t.audit.label} description={t.audit.description}>
+        {t.audit.price}
+      </PriceRow>
+      <PriceRow label={t.production.label}>{t.production.price}</PriceRow>
+    </div>
+
+    <div class="cta">
+      <Button href={contacts.telegram}>{t.cta}</Button>
+    </div>
+  </div>
+</AfterSceneSection>
+
+<style>
+  @reference "../styles/global.css";
+
+  .founders {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(28);
+  }
+
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+  }
+
+  h2,
+  .lead {
+    max-width: var(--text-span, none);
+  }
+
+  .lead {
+    color: var(--color-ink-body);
+  }
+
+  .cases,
+  .rows {
+    margin-top: --spacing(8);
+  }
+
+  /* Mobile and tablet: one card per symptom. */
+  table {
+    display: none;
+  }
+
+  .cards {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(12);
+  }
+
+  .cards ul {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(40);
+  }
+
+  .card,
+  .card-cells {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(10);
+  }
+
+  .cell {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(4);
+  }
+
+  .fix {
+    color: var(--color-ink-body);
+  }
+
+  .rows {
+    display: flex;
+    flex-direction: column;
+    gap: --spacing(16);
+  }
+
+  /* Full width on mobile, as wide as its text from 768px. */
+  .cta {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (width >= 768px) {
+    .founders {
+      gap: --spacing(40);
+    }
+
+    .intro,
+    .cards {
+      gap: --spacing(16);
+    }
+
+    .cards ul {
+      gap: --spacing(32);
+    }
+
+    .card {
+      gap: --spacing(14);
+      padding-top: --spacing(20);
+      border-top: 1px solid var(--color-line-gray);
+    }
+
+    .card-cells {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--col-gap);
+    }
+
+    .rows {
+      gap: --spacing(20);
+    }
+
+    .cta {
+      align-items: flex-start;
+    }
+  }
+
+  /*
+   * Desktop: the table. It reaches one column gap past the content on the
+   * right, and every cell keeps that gap on its right, so the three columns
+   * stand on the grid's columns.
+   */
+  @media (width >= 1024px) {
+    .lead {
+      font-size: calc(16px + var(--to-1280) + var(--to-1440));
+    }
+
+    .cards {
+      display: none;
+    }
+
+    table {
+      display: table;
+      width: calc(100% + var(--col-gap));
+      margin-right: calc(-1 * var(--col-gap));
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    caption {
+      padding-bottom: --spacing(16);
+      text-align: left;
+    }
+
+    /* Rows 36px apart at 1024, 44px from 1280. */
+    tbody th,
+    td {
+      padding: 0 var(--col-gap) calc(36px + 8 * var(--to-1280)) 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    td.type-body {
+      color: var(--color-ink-body);
+    }
+  }
+</style>

@@ -2,5 +2,12 @@
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "tags": ["-lintignore"],
   "ignoreBinaries": ["mise"],
-  "ignoreDependencies": ["@astrojs/check", "@commitlint/cli", "oxfmt", "oxlint"]
+  "ignoreDependencies": [
+    "@astrojs/check",
+    "@commitlint/cli",
+    "oxfmt",
+    "oxlint",
+    "@fontsource/inter",
+    "@fontsource/inter-tight"
+  ]
 }

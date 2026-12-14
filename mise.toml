@@ -7,6 +7,9 @@ hk = "2.14.0"
 betterleaks = "1.10.1"
 
 [env]
+# The git hooks run hk through `mise x`, and the checks' tools (oxfmt, oxlint,
+# stylelint, astro, knip, commitlint) are only in node_modules/.bin.
+_.path = ["{{config_root}}/node_modules/.bin"]
 # Repo uses the sha256 object format, which hk's libgit2 can't open; use the git CLI instead.
 HK_LIBGIT2 = "0"
 # pre-commit stashes only unstaged changes to tracked files. Stashing untracked
