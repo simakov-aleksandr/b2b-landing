@@ -17,7 +17,8 @@ import Grid from "./Grid.astro";
  * portrait stands on the bottom of the window, from the middle of the screen
  * but never left of 600px, 680px wide at most; its top stays at least 8px under
  * the middle of row 1, and its head stays inside the frame, the rest of it may
- * run off the right edge. The text rises no higher than 16px under the second
+ * run off the right edge. Its bottom fades out over 26% of its height and is
+ * gone at the frame's bottom line, so no hard edge shows as the page scrolls. The text rises no higher than 16px under the second
  * line; where it does not fit, its gaps close up from 24 to 16, then the
  * heading loses up to 4px and the lead goes down to 16px.
  *
@@ -26,7 +27,11 @@ import Grid from "./Grid.astro";
  * a cross-size under the header line, centred behind it, 187px wide at most at
  * 390px and 514px from 768px; it shrinks to stay 24px above the text and hides
  * before it gets too small, the name with it: on a 390px wide screen, under
- * about 750px tall.
+ * about 750px tall. It ends at the waist, its bottom fading out over 38% of
+ * its height.
+ *
+ * The fade is variant A of the canvas's photo crop prototype, now in every
+ * Main artboard: a mask from transparent to opaque through 16%, 50% and 84%.
  */
 const t = ru.firstScreen;
 ---
@@ -115,12 +120,27 @@ const t = ru.firstScreen;
     container-type: size;
   }
 
+  /*
+   * The fade: transparent up to --fade-from above the photo's bottom, opaque
+   * --fade (of its height) higher, the grid showing through in between.
+   */
   .photo {
+    --fade-from: 0px;
+    --fade: 38%;
+
     position: absolute;
     top: 0;
     left: 50%;
     width: calc(var(--photo-h) * var(--portrait-ratio));
     translate: -50% 0;
+    mask-image: linear-gradient(
+      to top,
+      transparent var(--fade-from),
+      rgb(0 0 0 / 16%) calc(var(--fade-from) + var(--fade) / 4),
+      rgb(0 0 0 / 50%) calc(var(--fade-from) + var(--fade) / 2),
+      rgb(0 0 0 / 84%) calc(var(--fade-from) + var(--fade) * 3 / 4),
+      #000 calc(var(--fade-from) + var(--fade))
+    );
   }
 
   /*
@@ -261,8 +281,14 @@ const t = ru.firstScreen;
       text-box: normal;
     }
 
-    /* The head ends at 0.674 of the portrait's width: 0.677 keeps it in the frame. */
+    /*
+     * The head ends at 0.674 of the portrait's width: 0.677 keeps it in the
+     * frame. The fade ends on the frame's bottom line (41px up at 1440).
+     */
     .photo {
+      --fade-from: calc(var(--frame) + 1px);
+      --fade: 26%;
+
       top: auto;
       bottom: 0;
       left: max(50%, 600px);
