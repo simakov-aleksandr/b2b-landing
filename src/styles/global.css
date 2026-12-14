@@ -64,6 +64,12 @@
   --container-text-max: 560px;
   --container-stage-text-max: 700px;
   --container-text-column: 640px;
+
+  /*
+   * The widest the layout gets, the main artboard's width: wider windows get
+   * empty fields at the sides. Not in the design system yet.
+   */
+  --container-page: 1440px;
 }
 
 /* Motion and scene values: read by components and the scene script. */

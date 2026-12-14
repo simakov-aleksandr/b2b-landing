@@ -9,7 +9,9 @@ import Grid from "./Grid.astro";
  * The first screen: one window tall, three rows in the frame. The text and the
  * contact pair press against the bottom of the frame. The control points are
  * the artboards at 1440, 1280, 1024, 768 and 390; sizes between them stretch
- * (canvas note on intermediate widths).
+ * (canvas note on intermediate widths). The screen is never taller than the
+ * artboards' proportion allows: 844/390 of its width on mobile, 1024/768 from
+ * 768px, 768/1024 from 1024px; in a taller window the page goes on below it.
  *
  * Desktop, from 1024px: the name display sits in the middle of row 1. The
  * portrait stands on the bottom of the window, from the middle of the screen
@@ -19,12 +21,12 @@ import Grid from "./Grid.astro";
  * line; where it does not fit, its gaps close up from 24 to 16, then the
  * heading loses up to 4px and the lead goes down to 16px.
  *
- * Mobile and tablet: the portrait stands centred above the text, 40px over it,
- * or 12px over it with its bottom a cross-size above row 1's bottom line when
- * the screen is short. It is 187px wide at most at 390px, 514px from 768px,
- * shrinks when the text comes up to it and hides before it gets too small: on
- * a 390px wide screen, under about 730px tall. The name display sits behind
- * the portrait's face.
+ * Mobile and tablet: the name display stands at the top, its letters 28px
+ * under the header line and as wide as the header's text. The portrait hangs
+ * a cross-size under the header line, centred behind it, 187px wide at most at
+ * 390px and 514px from 768px; it shrinks to stay 24px above the text and hides
+ * before it gets too small, the name with it: on a 390px wide screen, under
+ * about 750px tall.
  */
 const t = ru.firstScreen;
 ---
@@ -36,7 +38,7 @@ const t = ru.firstScreen;
   >
     <div class="stage">
       <div class="name type-name-display" aria-hidden="true">
-        <span>{t.name}</span>
+        <span class="type-name-display">{t.name}</span>
       </div>
       <div class="photo">
         <Image
@@ -66,14 +68,26 @@ const t = ru.firstScreen;
 <style>
   @reference "../styles/global.css";
 
-  /* Grid sets --frame-top and --frame. --row-h is one row of a window-tall screen. */
+  /*
+   * Grid sets --frame-top and --frame. --screen-h is the screen's height: the
+   * window's, up to the artboards' proportion. --row-h is one of its rows.
+   * --inset is where the header's text stands: inset-m from the edges, or the
+   * text column centred on wider screens.
+   */
   .screen {
-    --row-h: calc((100svh - var(--frame-top) - var(--frame) - 1px) / 3);
+    --screen-h: min(100svh, 100vw * 844 / 390);
+    --row-h: calc(
+      (var(--screen-h) - var(--frame-top) - var(--frame) - 1px) / 3
+    );
+    --inset: max(
+      var(--spacing-inset-m),
+      (100% - var(--container-text-column)) / 2
+    );
 
     position: relative;
     display: flex;
     flex-direction: column;
-    min-height: 100svh;
+    min-height: var(--screen-h);
     padding: calc(var(--frame-top) + var(--spacing-cross-size)) 0
       var(--spacing-inset-m);
 
@@ -85,21 +99,13 @@ const t = ru.firstScreen;
    * The portrait's slot: all the height the text leaves, from a cross-size
    * under the header down to the text. In it (100cqh is its height):
    * - --photo-max, the widest the portrait gets: 187px at 390px, 514px at 768px;
-   * - --room, between the portrait and the text: 12px, and when the slot
-   *   reaches lower than a cross-size above row 1's bottom line, the extra
-   *   goes here first, up to 40px;
-   * - --photo-h, the portrait's height: what is left, up to --photo-max wide.
+   * - --photo-h, the portrait's height: up to --photo-max wide, and 24px short
+   *   of the text at most.
    */
   .stage {
     --photo-max: clamp(187px, 187px + (100vw - 390px) * 327 / 378, 514px);
-    --room: clamp(
-      --spacing(12),
-      100cqh - var(--row-h) + 2 * var(--spacing-cross-size),
-      --spacing(40)
-    );
-    --photo-h: clamp(
-      0px,
-      100cqh - var(--room),
+    --photo-h: min(
+      100cqh - --spacing(24),
       var(--photo-max) / var(--portrait-ratio)
     );
 
@@ -111,42 +117,52 @@ const t = ru.firstScreen;
 
   .photo {
     position: absolute;
-    bottom: var(--room);
+    top: 0;
     left: 50%;
     width: calc(var(--photo-h) * var(--portrait-ratio));
     translate: -50% 0;
   }
 
-  /* About two thirds of its full height: on a 390px wide screen, under ~730px tall. */
-  @container (height < 132px) {
-    .photo {
+  /*
+   * Under 120px tall, about two thirds of its full height, the portrait hides,
+   * and the name with it, so the text never runs into it: on a 390px wide
+   * screen, under about 750px tall.
+   */
+  @container (height < 144px) {
+    .photo,
+    .name {
       display: none;
     }
   }
 
   /*
-   * Across the frame, centred on the face, 27% of the way down the portrait.
-   * «СИМАКОВ» is 4.9 times as wide as its size, so 4.9 fills the frame, as on
-   * the Mobile artboard; from 768px the artboards leave a margin.
+   * As wide as the header's text, the letters 28px under the header line (the
+   * slot starts a cross-size under it). «СИМАКОВ» is 4.9 times as wide as its
+   * size, so 4.9 fills the width.
    */
   .name {
     --name-ratio: 4.9;
 
     position: absolute;
-    right: var(--frame);
-    bottom: calc(var(--room) + 0.73 * var(--photo-h));
-    left: var(--frame);
+    top: calc(var(--spacing-inset-m) - var(--spacing-cross-size));
+    right: var(--inset);
+    left: var(--inset);
     container-type: inline-size;
-    translate: 0 50%;
     color: var(--color-surface-gray);
     text-align: center;
     white-space: nowrap;
   }
 
-  /* 1em is the name-display size; below it, the name fits the frame and row 1. */
+  /*
+   * 1em is the name-display size; below it, the name fits the width and row 1.
+   * The span carries the text style too: letter-spacing in em is fixed where
+   * it is declared, so an inherited one stays 268px's and runs the letters
+   * together at a smaller size. The box is trimmed to the capitals.
+   */
   .name span {
     display: block;
     font-size: min(1em, 100cqw / var(--name-ratio), var(--row-h) / 0.86);
+    text-box: trim-both cap alphabetic;
   }
 
   .text {
@@ -154,10 +170,7 @@ const t = ru.firstScreen;
     display: flex;
     flex-direction: column;
     gap: --spacing(12);
-    padding-inline: max(
-      var(--spacing-inset-m),
-      (100% - var(--container-text-column)) / 2
-    );
+    padding-inline: var(--inset);
   }
 
   .heading {
@@ -181,11 +194,9 @@ const t = ru.firstScreen;
 
   @media (width >= 768px) {
     .screen {
-      padding-bottom: calc(var(--frame) + 1px + var(--spacing-inset-m));
-    }
+      --screen-h: min(100svh, 100vw * 1024 / 768);
 
-    .name {
-      --name-ratio: 5.075;
+      padding-bottom: calc(var(--frame) + 1px + var(--spacing-inset-m));
     }
 
     .text {
@@ -208,12 +219,16 @@ const t = ru.firstScreen;
      * the heading (up to 4px, 12.6px over 3 lines), then out of the lead.
      */
     .screen {
+      --screen-h: min(100svh, min(100vw, var(--container-page)) * 768 / 1024);
       --h1: min(68px, 4.72vw);
       --lead: clamp(16px, 16px + (100vw - 1024px) / 208, 18px);
       --short: max(
         0px,
         168.6px + 3.15 * var(--h1) + 6 * var(--lead) -
-          (100svh - var(--frame-top) - var(--row-h) - var(--frame) - 36px)
+          (
+            var(--screen-h) - var(--frame-top) - var(--row-h) - var(--frame) -
+              36px
+          )
       );
       --short-after-gaps: max(0px, var(--short) - 18px);
       --short-after-h1: max(0px, var(--short-after-gaps) - 12.6px);
@@ -226,23 +241,34 @@ const t = ru.firstScreen;
       display: contents;
     }
 
-    /* The artboards draw it 4px under the middle of row 1. */
+    /*
+     * Across the frame, 4px under the middle of row 1, as the artboards draw
+     * it; they leave a margin, so the width is 5.075 times the size.
+     */
     .name {
+      --name-ratio: 5.075;
+
       top: calc(
         var(--frame-top) + (100% - var(--frame-top) - var(--frame) - 1px) / 6 +
           --spacing(4)
       );
-      bottom: auto;
+      right: var(--frame);
+      left: var(--frame);
       translate: 0 -50%;
+    }
+
+    .name span {
+      text-box: normal;
     }
 
     /* The head ends at 0.674 of the portrait's width: 0.677 keeps it in the frame. */
     .photo {
+      top: auto;
       bottom: 0;
       left: max(50%, 600px);
       width: min(
         680px,
-        (100svh - var(--frame-top) - var(--row-h) / 2 - --spacing(8)) *
+        (var(--screen-h) - var(--frame-top) - var(--row-h) / 2 - --spacing(8)) *
           var(--portrait-ratio),
         (100% - var(--frame) - max(50%, 600px)) / 0.677
       );

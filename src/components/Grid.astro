@@ -5,7 +5,8 @@ import Cross from "./Cross.astro";
 /**
  * A section on the page-wide grid: vertical lines on the column edges,
  * horizontal lines, and crosses where they meet. Two columns with a 16px
- * frame on mobile and 24px from 768px, three columns with 40px from 1024px.
+ * frame on mobile and 24px from 768px, three columns with 40px from 1024px,
+ * no wider than 1440px.
  * Spec: the design system's components/Grid/README.md.
  */
 type Props = HTMLAttributes<"section"> & {
@@ -101,10 +102,14 @@ const lines =
     color: var(--color-dark-text);
   }
 
+  /*
+   * From 1440px the lines and the content stop growing and stand in the
+   * middle; the fields at the sides keep the background and nothing else.
+   */
   .lines {
     position: absolute;
     z-index: 0;
-    inset: 0;
+    inset: 0 max(0px, (100% - var(--container-page)) / 2);
     pointer-events: none;
   }
 
@@ -127,6 +132,8 @@ const lines =
   .content {
     position: relative;
     z-index: 1;
+    max-width: var(--container-page);
+    margin-inline: auto;
   }
 
   [data-edge="3"] {
