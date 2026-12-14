@@ -4,8 +4,9 @@ import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
 
 /**
- * The dark banner after the prices: an ink block from frame line to frame
- * line, covering them, with the heading and the contact pair in tone="dark".
+ * The dark banner after the prices: an ink block with rounded corners from
+ * frame line to frame line, covering them, with the heading and the contact
+ * pair in tone="dark".
  * From 1024px the heading takes two columns and the pair the third, its
  * buttons stacked; below, the pair goes under the heading.
  */
@@ -33,6 +34,7 @@ const t = ru.banner;
       calc(var(--frame) - var(--pad-r));
     padding: calc(40px + 16 * var(--to-768)) calc(var(--pad-r) - var(--frame))
       calc(40px + 16 * var(--to-768)) calc(var(--pad-l) - var(--frame));
+    border-radius: var(--radius-card);
     background: var(--color-ink);
     color: var(--color-dark-text);
   }

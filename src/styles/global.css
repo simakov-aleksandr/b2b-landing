@@ -47,6 +47,13 @@
   --radius-chip: 8px;
   --radius-button: 10px;
 
+  /*
+   * Blocks: the story's example and comparison cards (12px in the stage
+   * artboards) and the banner (owner, 2026-12-14). Not in the design system
+   * yet: its README rounds nothing but chips and buttons.
+   */
+  --radius-card: 12px;
+
   /* Layout sizes. */
   --spacing-header-h: 73px;
   --spacing-header-h-m: 56px;

@@ -135,13 +135,14 @@ const { compare } = automation;
     color: var(--color-ink-body);
   }
 
-  /* The examples: a white card in a line frame (the corners: see issue 04). */
+  /* The examples: a white card in a line frame, with rounded corners. */
   .example {
     display: flex;
     flex-direction: column;
     gap: --spacing(10);
     padding: calc(18px + 2 * var(--to-768));
     border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
     background: var(--color-surface);
     color: var(--color-ink-body);
   }
@@ -158,6 +159,7 @@ const { compare } = automation;
     flex-direction: column;
     gap: --spacing(14);
     padding: calc(24px + 4 * var(--to-768));
+    border-radius: var(--radius-card);
     background: var(--color-ink);
     color: var(--color-dark-text);
   }
