@@ -1,5 +1,7 @@
 ---
 import { Font } from "astro:assets";
+import { VERCEL_ENV } from "astro:env/server";
+import Analytics from "../components/Analytics.astro";
 import "../styles/global.css";
 
 interface Props {
@@ -24,6 +26,13 @@ const canonical = new URL(Astro.url.pathname, site).href;
  * global.css. A meta tag cannot read a CSS variable, so it is written out here.
  */
 const themeColor = "#fff";
+
+/*
+ * Analytics counts the live site only: Vercel's production builds. Local
+ * builds, `astro preview`, the dev server and Vercel's preview deployments
+ * leave the script out of the page.
+ */
+const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
 ---
 
 <!doctype html>
@@ -56,17 +65,6 @@ const themeColor = "#fff";
   </head>
   <body>
     <slot />
-    <script>
-      import { inject } from "@vercel/analytics";
-
-      /*
-       * Vercel Web Analytics, without cookies (the footer says so), and no
-       * @astrojs/vercel adapter (spec decision 9). Every build loads its
-       * script, /_vercel/insights/script.js, which only Vercel serves once
-       * Web Analytics is on for the project: `astro preview` gets a 404. The
-       * dev server loads nothing.
-       */
-      if (import.meta.env.PROD) inject();
-    </script>
+    {liveSite && <Analytics />}
   </body>
 </html>
