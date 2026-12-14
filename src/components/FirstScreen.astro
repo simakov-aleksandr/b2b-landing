@@ -17,8 +17,9 @@ import Grid from "./Grid.astro";
  * portrait stands on the bottom of the window, from the middle of the screen
  * but never left of 600px, 680px wide at most; its top stays at least 8px under
  * the middle of row 1, and its head stays inside the frame, the rest of it may
- * run off the right edge. Its bottom fades out over 26% of its height and is
- * gone at the frame's bottom line, so no hard edge shows as the page scrolls. The text rises no higher than 16px under the second
+ * run off the right edge. Its bottom fades out from the top of the text's
+ * last line, the caption under the buttons, and is gone at the frame's bottom
+ * line, so no hard edge shows as the page scrolls. The text rises no higher than 16px under the second
  * line; where it does not fit, its gaps close up from 24 to 16, then the
  * heading loses up to 4px and the lead goes down to 16px.
  *
@@ -32,6 +33,8 @@ import Grid from "./Grid.astro";
  *
  * The fade is variant A of the canvas's photo crop prototype, now in every
  * Main artboard: a mask from transparent to opaque through 16%, 50% and 84%.
+ * The desktop artboards fade 26% of the photo's height; the owner asked for
+ * it to rise no higher than the text's last line (2026-12-14).
  */
 const t = ru.firstScreen;
 ---
@@ -122,7 +125,8 @@ const t = ru.firstScreen;
 
   /*
    * The fade: transparent up to --fade-from above the photo's bottom, opaque
-   * --fade (of its height) higher, the grid showing through in between.
+   * --fade higher (a share of its height, or a length), the grid showing
+   * through in between.
    */
   .photo {
     --fade-from: 0px;
@@ -253,8 +257,10 @@ const t = ru.firstScreen;
       --short-after-gaps: max(0px, var(--short) - 18px);
       --short-after-h1: max(0px, var(--short-after-gaps) - 12.6px);
 
-      padding: calc(var(--frame-top) + --spacing(28)) 0
-        calc(var(--frame) + --spacing(20));
+      /* The text's bottom edge, above the screen's: the fade reads it too. */
+      --text-bottom: calc(var(--frame) + --spacing(20));
+
+      padding: calc(var(--frame-top) + --spacing(28)) 0 var(--text-bottom);
     }
 
     .stage {
@@ -283,11 +289,12 @@ const t = ru.firstScreen;
 
     /*
      * The head ends at 0.674 of the portrait's width: 0.677 keeps it in the
-     * frame. The fade ends on the frame's bottom line (41px up at 1440).
+     * frame. The fade runs from the frame's bottom line up to the top of the
+     * caption's line (type-caption: 14px × 1.4): 41px to 79.6px up at 1440.
      */
     .photo {
       --fade-from: calc(var(--frame) + 1px);
-      --fade: 26%;
+      --fade: calc(var(--text-bottom) + 14px * 1.4 - var(--fade-from));
 
       top: auto;
       bottom: 0;
