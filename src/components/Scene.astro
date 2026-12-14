@@ -6,7 +6,6 @@ import surface2 from "../assets/scene/surface-2-cobblestone.svg?raw";
 import surface3 from "../assets/scene/surface-3-city-road.svg?raw";
 import surface4 from "../assets/scene/surface-4-highway.svg?raw";
 import vehicles from "../assets/scene/vehicles.json";
-import { MARKS } from "../scripts/strip";
 
 /**
  * The scene beside the story, drawn on the server at stage 1: the bicycle on
@@ -20,18 +19,15 @@ import { MARKS } from "../scripts/strip";
  * Desktop: the first column under the header, as tall as the rest of the
  * window. The drawing is 452 units wide, scaled to the column, and the ground
  * stands at 60.5% of the height, as in the artboards at 1440, 1280 and 1024.
- * Mobile and tablet: a 72px strip under the header, drawn in pixels, with a
- * cross at each of the four stages' stops along the road and the bicycle at
- * the first.
+ * Mobile and tablet: a 72px strip under the header, drawn in pixels, with the
+ * bicycle at the near end of the road.
  *
  * Hooks for the script: `data-layout` marks the drawings of either layout;
  * each layer moves its `data-track` group along x, by whole tiles of
  * `data-tile` units, in a group scaled by `data-scale`; the surfaces are the
  * `data-surface` groups, only the first one visible; the vehicle is the
  * `data-vehicle` svg, its parts the `data-part` paths with the shapes of
- * vehicles.json; the strip's stops are the `data-mark` crosses, at the
- * fractions in MARKS (src/scripts/strip.ts). The tiles are drawn once, in
- * defs, and repeated with use, so a change there shows in every copy.
+ * vehicles.json. The tiles are drawn once, in defs, and repeated with use, so a change there shows in every copy.
  */
 
 /** The paths of one of the scene's svg files, and its width: one tile. */
@@ -139,10 +135,6 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
     </g>
   </svg>
 
-  {MARKS.map((at, i) => (
-    <span class="mark" data-mark={i + 1} style={`--at: ${at}`} />
-  ))}
-
   <svg
     class="vehicle"
     viewBox={vehicles.viewBox}
@@ -242,45 +234,12 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
   }
 
   /*
-   * The stops: 11px crosses in the cross colour, centred 44 + at × (width −
-   * 88) along and 65.5px down, just above the bottom line (ScenePro).
-   */
-  .mark {
-    position: absolute;
-    top: 60px;
-    left: calc(44px + var(--at) * (100% - 88px) - 5.5px);
-    width: 11px;
-    height: 11px;
-  }
-
-  .mark::before,
-  .mark::after {
-    position: absolute;
-    background: var(--color-line-cross);
-    content: "";
-  }
-
-  .mark::before {
-    top: 0;
-    left: 5px;
-    width: 1px;
-    height: 100%;
-  }
-
-  .mark::after {
-    top: 5px;
-    left: 0;
-    width: 100%;
-    height: 1px;
-  }
-
-  /*
    * 0.19 of the 480 × 240 drawing, its wheels on the ground at 56. Stage 1
-   * stands at the first stop: its middle is at 44 + 0.1 × (width − 88).
+   * stands at the strip's near end: its middle is 44px in (STRIP_INSET).
    */
   .vehicle {
     top: 11.35px;
-    left: calc(10% - 10.4px);
+    left: calc(44px - 45.6px);
     width: 91.2px;
     height: 45.6px;
   }
@@ -299,8 +258,7 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
     }
 
     .scene::before,
-    .ground-sm,
-    .mark {
+    .ground-sm {
       display: none;
     }
 

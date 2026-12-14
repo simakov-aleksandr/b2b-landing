@@ -23,11 +23,11 @@ import { MARKS, STRIP_INSET } from "./strip";
  * - On the strip the vehicle is at each stage's mark as its heading crosses
  *   the middle, at the strip's far end (1) as the story ends, and in
  *   proportion in between, never outside its stage's span. ProtoParallaxPro
- *   starts it at the strip's near end (0); here it starts at stage 1's mark,
- *   where Scene draws it, so the first frame is the server's. The far end is
- *   the prototype's: no drawn frame to keep there. A second ScrollTrigger
- *   follows the scroll for this, as the prototype's scroll listener did;
- *   it places the vehicle and plays nothing.
+ *   starts it at the strip's near end (0), as here, where Scene draws it,
+ *   so the first frame is the server's. Each stage gets a quarter of the
+ *   strip (MARKS). A second ScrollTrigger follows the scroll for this, as
+ *   the prototype's scroll listener did; it places the vehicle and plays
+ *   nothing.
  * - Under prefers-reduced-motion: reduce the scene stands still: speed 0,
  *   instant stage changes, the vehicle parked at its stage's mark.
  *
