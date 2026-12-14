@@ -9,8 +9,11 @@ import type { HTMLAttributes } from "astro/types";
  * Spec: the design system's components/Eyebrow/README.md and index.d.ts.
  */
 type Props = HTMLAttributes<"th"> & {
-  /** The element: `h2` for the footer's columns, `th` in the founders table. */
-  as?: "div" | "p" | "h2" | "th";
+  /**
+   * The element: `h2` for the footer's columns, `h3` for the story's examples,
+   * `th` in the founders table.
+   */
+  as?: "div" | "p" | "h2" | "h3" | "th";
   /** md: eyebrow from 1024px, eyebrow-m below; sm: eyebrow-m at every width. */
   size?: "md" | "sm";
   /** light: ink-muted; dark: dark-text, on ink. */

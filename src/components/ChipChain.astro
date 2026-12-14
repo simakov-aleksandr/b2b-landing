@@ -1,0 +1,72 @@
+---
+/**
+ * A chain of chips with arrows between them, the path data takes by hand in
+ * stage 1: «Почта → Таблица → CRM → Бухгалтерия». The chips are not buttons;
+ * the arrows are decoration, hidden from screen readers.
+ * Spec: the design system's components/ChipChain/README.md, index.d.ts and
+ * bundle.css (the sizes and the line height are the component's own).
+ *
+ * md: 14px below 1024px, as the mobile artboards draw it, and 16px from
+ * 1024px; sm: 14px at every width.
+ */
+interface Props {
+  items: readonly string[];
+  size?: "md" | "sm";
+  /** The list's name for screen readers. */
+  label?: string;
+  class?: string;
+}
+
+const { items, size = "md", label, class: className } = Astro.props;
+---
+
+{/* role="list": Safari drops the list role of a list without bullets. */}
+<ul
+  role="list"
+  class:list={["chips", `size-${size}`, className]}
+  aria-label={label}
+>
+  {items.map((item, i) => (
+    <>
+      {i > 0 && (
+        <li class="arrow" aria-hidden="true">
+          →
+        </li>
+      )}
+      <li class="chip">{item}</li>
+    </>
+  ))}
+</ul>
+
+<style>
+  @reference "../styles/global.css";
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: --spacing(8);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: normal;
+  }
+
+  .chip {
+    padding: --spacing(8) --spacing(14);
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-chip);
+    background: var(--color-surface);
+  }
+
+  .arrow {
+    color: var(--color-line-cross);
+  }
+
+  @media (width >= 1024px) {
+    .size-md {
+      font-size: 16px;
+    }
+  }
+</style>
