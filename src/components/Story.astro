@@ -10,7 +10,8 @@ import Stage from "./Stage.astro";
 /**
  * The story after the first screen: four stages, from copying by hand to a
  * process that runs by itself, beside the scene. Every word is in the HTML;
- * without JavaScript the scene stays at stage 1.
+ * without JavaScript the scene stays at stage 1. The scene's script watches
+ * the stage headings inside `data-stages`.
  * Spec: the StageDesktop1–4 and StageMobile1–4 artboards; W1280Stage4,
  * W1024Stage4 and W768Stage4 for the widths between.
  *
@@ -36,7 +37,7 @@ const { compare } = automation;
         <Scene />
       </div>
 
-      <div class="stages">
+      <div class="stages" data-stages>
         <Stage stage={1} eyebrow={manual.eyebrow} title={manual.title}>
           <p class="text type-body lg:type-lead">{manual.text}</p>
           <ChipChain items={manual.chain} label={manual.chainLabel} />

@@ -146,9 +146,14 @@
     }
   }
 
+  /*
+   * ScrollTrigger (the scene script) writes scroll-behavior on html when it
+   * measures the page, and leaves `smooth` there if the page loaded with it:
+   * !important keeps anchors instant when reduced motion is turned on later.
+   */
   @media (prefers-reduced-motion: reduce) {
     html {
-      scroll-behavior: auto;
+      scroll-behavior: auto !important;
     }
   }
 

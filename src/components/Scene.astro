@@ -6,12 +6,14 @@ import surface2 from "../assets/scene/surface-2-cobblestone.svg?raw";
 import surface3 from "../assets/scene/surface-3-city-road.svg?raw";
 import surface4 from "../assets/scene/surface-4-highway.svg?raw";
 import vehicles from "../assets/scene/vehicles.json";
+import { MARKS } from "../scripts/strip";
 
 /**
  * The scene beside the story, drawn on the server at stage 1: the bicycle on
  * the path, with the buildings behind and, on desktop, the trees in front.
- * It reads the same without JavaScript; issue 05 animates it. Decoration
- * only, hidden from screen readers.
+ * It reads the same without JavaScript; the script below sets it in motion
+ * from that frame (src/scripts/scene.ts). Decoration only, hidden from
+ * screen readers.
  * Spec: the design system's assets/Scene/README.md, the ScenePro and
  * ProtoParallaxPro artboards (geometry), StageDesktop1 and StageMobile1.
  *
@@ -22,12 +24,14 @@ import vehicles from "../assets/scene/vehicles.json";
  * cross at each of the four stages' stops along the road and the bicycle at
  * the first.
  *
- * Hooks for issue 05: each layer moves its `data-track` group along x (one
- * tile is the period); the surfaces are the `data-surface` groups, only the
- * first one visible; the vehicle's parts are `data-part` paths with the
- * shapes of vehicles.json; the strip's stops are the `data-mark` crosses, at
- * the fractions in MARKS. The tiles are drawn once, in defs, and repeated
- * with use, so a change there shows in every copy.
+ * Hooks for the script: `data-layout` marks the drawings of either layout;
+ * each layer moves its `data-track` group along x, by whole tiles of
+ * `data-tile` units, in a group scaled by `data-scale`; the surfaces are the
+ * `data-surface` groups, only the first one visible; the vehicle is the
+ * `data-vehicle` svg, its parts the `data-part` paths with the shapes of
+ * vehicles.json; the strip's stops are the `data-mark` crosses, at the
+ * fractions in MARKS (src/scripts/strip.ts). The tiles are drawn once, in
+ * defs, and repeated with use, so a change there shows in every copy.
  */
 
 /** The paths of one of the scene's svg files, and its width: one tile. */
@@ -65,8 +69,6 @@ const lgViewBox = `0 ${CROP_TOP} ${SCENE_W} ${CROP_H}`;
 const STRIP_W = 1023;
 const STRIP_BACK = 0.25;
 const STRIP_SURFACE = 0.5;
-/** The stages' stops along the strip, between 44px from either edge. */
-const MARKS = [0.1, 0.3667, 0.6333, 0.9];
 
 type Part = "rear" | "front" | "body" | "driver" | "sensor";
 const parts = vehicles.parts as Part[];
@@ -75,7 +77,7 @@ const bicycle = vehicles.stages["1"];
 const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
 ---
 
-<div class="scene" aria-hidden="true">
+<div class="scene" aria-hidden="true" data-scene>
   <svg class="defs" focusable="false">
     <defs>
       <g id="scene-back" set:html={backTile.paths} />
@@ -93,16 +95,21 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
   </svg>
 
   {/* Desktop: the buildings and the road, in scene units. */}
-  <svg class="ground ground-lg" viewBox={lgViewBox} focusable="false">
+  <svg
+    class="ground ground-lg"
+    viewBox={lgViewBox}
+    focusable="false"
+    data-layout="desktop"
+  >
     <g class="back" transform="translate(0 494)">
-      <g data-track="back">
+      <g data-track="back" data-tile={backTile.width} data-scale="1">
         {copies(backTile.width, 1, SCENE_W).map((x) => (
           <use href="#scene-back" x={x} />
         ))}
       </g>
     </g>
     <g transform="translate(0 500)">
-      <g data-track="surface">
+      <g data-track="surface" data-tile={surfaceWidth} data-scale="1">
         {copies(surfaceWidth, 1, SCENE_W).map((x) => (
           <use href="#scene-surfaces" x={x} />
         ))}
@@ -111,16 +118,20 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
   </svg>
 
   {/* The strip: the same, smaller, in pixels; the ground at 56. */}
-  <svg class="ground ground-sm" focusable="false">
+  <svg class="ground ground-sm" focusable="false" data-layout="mobile">
     <g class="back" transform={`translate(0 54) scale(${STRIP_BACK})`}>
-      <g data-track="back">
+      <g data-track="back" data-tile={backTile.width} data-scale={STRIP_BACK}>
         {copies(backTile.width, STRIP_BACK, STRIP_W).map((x) => (
           <use href="#scene-back" x={x} />
         ))}
       </g>
     </g>
     <g transform={`translate(0 56) scale(${STRIP_SURFACE})`}>
-      <g data-track="surface">
+      <g
+        data-track="surface"
+        data-tile={surfaceWidth}
+        data-scale={STRIP_SURFACE}
+      >
         {copies(surfaceWidth, STRIP_SURFACE, STRIP_W).map((x) => (
           <use href="#scene-surfaces" x={x} />
         ))}
@@ -132,7 +143,12 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
     <span class="mark" data-mark={i + 1} style={`--at: ${at}`} />
   ))}
 
-  <svg class="vehicle" viewBox={vehicles.viewBox} focusable="false">
+  <svg
+    class="vehicle"
+    viewBox={vehicles.viewBox}
+    focusable="false"
+    data-vehicle
+  >
     {parts.map((part) => (
       <path
         data-part={part}
@@ -145,9 +161,14 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
   </svg>
 
   {/* Desktop: the trees in front of the road. */}
-  <svg class="front" viewBox={lgViewBox} focusable="false">
+  <svg
+    class="front"
+    viewBox={lgViewBox}
+    focusable="false"
+    data-layout="desktop"
+  >
     <g transform="translate(0 610)">
-      <g data-track="front">
+      <g data-track="front" data-tile={frontTile.width} data-scale="1">
         {copies(frontTile.width, 1, SCENE_W).map((x) => (
           <use href="#scene-front" x={x} />
         ))}
@@ -155,6 +176,13 @@ const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
     </g>
   </svg>
 </div>
+
+<script>
+  import { startScene } from "../scripts/scene";
+
+  const scene = document.querySelector<HTMLElement>("[data-scene]");
+  if (scene) startScene(scene);
+</script>
 
 <style>
   /*
