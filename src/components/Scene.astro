@@ -6,7 +6,6 @@ import surface2 from "../assets/scene/surface-2-cobblestone.svg?raw";
 import surface3 from "../assets/scene/surface-3-city-road.svg?raw";
 import surface4 from "../assets/scene/surface-4-highway.svg?raw";
 import vehicles from "../assets/scene/vehicles.json";
-import Cross from "./Cross.astro";
 
 /**
  * The scene beside the story, drawn on the server at stage 1: the bicycle on
@@ -22,11 +21,6 @@ import Cross from "./Cross.astro";
  * Mobile and tablet: a 72px strip under the header, drawn in pixels, with a
  * cross at each of the four stages' stops along the road and the bicycle at
  * the first.
- *
- * The page's grid shows through the scene, as on the first screen: on
- * desktop the column has no background, so the stages' lines run on behind
- * the drawing; the strip is opaque, for the text scrolls under it, so it
- * draws the grid's column lines and the crosses on its own two lines.
  *
  * Hooks for issue 05: each layer moves its `data-track` group along x (one
  * tile is the period); the surfaces are the `data-surface` groups, only the
@@ -79,10 +73,6 @@ const parts = vehicles.parts as Part[];
 const hidden: readonly string[] = vehicles.hidden["1"];
 const bicycle = vehicles.stages["1"];
 const fillRule = vehicles.fillRule as "evenodd" | "nonzero";
-
-/** Grid's column edge i, across the strip (Grid sets --frame and --cols). */
-const edge = (i: number) =>
-  `round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`;
 ---
 
 <div class="scene" aria-hidden="true">
@@ -119,17 +109,6 @@ const edge = (i: number) =>
       </g>
     </g>
   </svg>
-
-  {/* The strip's grid: Grid's column lines, crosses on its top and bottom. */}
-  <div class="strip-grid">
-    {[0, 1, 2].map((i) => (
-      <>
-        <span class="v" style={`left: ${edge(i)}`} />
-        <Cross left={edge(i)} />
-        <Cross left={edge(i)} top="100%" />
-      </>
-    ))}
-  </div>
 
   {/* The strip: the same, smaller, in pixels; the ground at 56. */}
   <svg class="ground ground-sm" focusable="false">
@@ -188,6 +167,7 @@ const edge = (i: number) =>
     z-index: 2;
     top: var(--spacing-header-h-m);
     height: var(--spacing-scene-strip-h);
+    overflow: hidden;
     border-bottom: 1px solid var(--color-line);
     background: var(--color-surface);
     color: var(--color-ink);
@@ -202,20 +182,6 @@ const edge = (i: number) =>
     height: 1px;
     background: var(--color-line);
     content: "";
-  }
-
-  /* Under the drawing; the crosses reach past the strip, as the header's do. */
-  .strip-grid {
-    position: absolute;
-    inset: 0;
-  }
-
-  .strip-grid .v {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 1px;
-    background: var(--line-color);
   }
 
   .defs {
@@ -300,14 +266,11 @@ const edge = (i: number) =>
       z-index: 1;
       top: var(--spacing-header-h);
       height: calc(100svh - var(--spacing-header-h));
-      overflow: hidden;
       border-bottom: 0;
-      background: none;
       container-type: size;
     }
 
     .scene::before,
-    .strip-grid,
     .ground-sm,
     .mark {
       display: none;

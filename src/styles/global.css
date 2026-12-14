@@ -103,6 +103,23 @@
 @media (width >= 1024px) {
   :root {
     --size-h2-fluid: calc(37px + 9 * var(--to-1280) + 6 * var(--to-1440));
+
+    /*
+     * One row of the page grid (Grid's page rows): a third of the first
+     * screen's frame, from the header line to a frame margin above the
+     * screen's bottom, in whole pixels so every row line is sharp. The
+     * screen's height as in FirstScreen. Owner, 2026-12-14; not in the
+     * design system yet.
+     */
+    --page-row: round(
+      down,
+      (
+          min(100svh, min(100vw, var(--container-page)) * 768 / 1024) -
+            var(--spacing-header-h) - var(--spacing-frame-x) - 1px
+        ) /
+        3,
+      1px
+    );
   }
 }
 
@@ -133,7 +150,9 @@
     overflow: hidden;
   }
 
+  /* Grid's page rows count from the top of the page: the body is their box. */
   body {
+    position: relative;
     background: var(--color-surface);
     color: var(--color-ink);
     font-family: var(--font-sans);

@@ -8,6 +8,13 @@ import Cross from "./Cross.astro";
  * frame on mobile and 24px from 768px, three columns with 40px from 1024px,
  * no wider than 1440px.
  * Spec: the design system's components/Grid/README.md.
+ *
+ * Page rows, from 1024px (owner, 2026-12-14): the first screen's rows run on
+ * down the whole page, every one as tall as --page-row, from the header line
+ * to the footer. Each section draws them in its own tone but counts them from
+ * the top of the page, so they carry on across sections; its own lines (rows,
+ * topLine, bottomLine) are left out there. The section is clipped to its box
+ * and lets its lines take the page (body) as their box.
  */
 type Props = HTMLAttributes<"section"> & {
   as?: "section" | "div" | "main" | "footer";
@@ -24,6 +31,8 @@ type Props = HTMLAttributes<"section"> & {
   topLine?: boolean;
   /** A line along the bottom edge, as under the pinned header. */
   bottomLine?: boolean;
+  /** The page rows from 1024px; off for the pinned header. */
+  pageRows?: boolean;
 };
 
 const {
@@ -33,6 +42,7 @@ const {
   rows = 0,
   topLine = true,
   bottomLine = false,
+  pageRows = true,
   class: className,
   ...rest
 } = Astro.props;
@@ -58,15 +68,33 @@ const lines =
       ];
 ---
 
-<Tag class:list={["grid-section", `tone-${tone}`, className]} {...rest}>
+<Tag
+  class:list={[
+    "grid-section",
+    `tone-${tone}`,
+    { "page-rows": pageRows },
+    className,
+  ]}
+  {...rest}
+>
   <div class="lines" aria-hidden="true">
+    {pageRows && <div class="rows" />}
     {lines.map((top) => (
       <div class="h" style={`top: ${top}`} />
     ))}
     {edges.map(({ i, left }) => (
       <div class="edge" data-edge={i}>
         <div class="v" style={`left: ${left}`} />
-        {crosses && lines.map((top) => <Cross left={left} top={top} />)}
+        {crosses && (
+          <div class="line-crosses">
+            {lines.map((top) => (
+              <Cross left={left} top={top} />
+            ))}
+          </div>
+        )}
+        {pageRows && crosses && (
+          <div class="row-crosses" style={`left: ${left}`} />
+        )}
       </div>
     ))}
   </div>
@@ -140,6 +168,15 @@ const lines =
     display: none;
   }
 
+  .line-crosses {
+    display: contents;
+  }
+
+  .rows,
+  .row-crosses {
+    display: none;
+  }
+
   @media (width >= 768px) {
     .grid-section {
       --frame: var(--spacing-frame-x-md);
@@ -155,6 +192,45 @@ const lines =
 
     [data-edge="3"] {
       display: contents;
+    }
+
+    .page-rows {
+      position: static;
+      clip-path: inset(0);
+    }
+
+    .page-rows .h,
+    .page-rows .line-crosses {
+      display: none;
+    }
+
+    /* A line on top of every row, the first one on the header line. */
+    .rows {
+      position: absolute;
+      inset: 0;
+      display: block;
+      background: linear-gradient(var(--line-color) 0 1px, transparent 0) 0
+        var(--spacing-header-h) / 100% var(--page-row) repeat-y;
+    }
+
+    /* A cross on every row line along a column edge, as Cross draws it. */
+    .row-crosses {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: block;
+      width: var(--spacing-cross-size);
+      margin-left: calc(var(--spacing-cross-size) / -2);
+      background:
+        linear-gradient(
+            var(--cross-color) 0 var(--spacing-cross-size),
+            transparent 0
+          )
+          calc(var(--spacing-cross-size) / 2)
+          calc(var(--spacing-header-h) - var(--spacing-cross-size) / 2) / 1px
+          var(--page-row) repeat-y,
+        linear-gradient(var(--cross-color) 0 1px, transparent 0) 0
+          var(--spacing-header-h) / 100% var(--page-row) repeat-y;
     }
   }
 </style>

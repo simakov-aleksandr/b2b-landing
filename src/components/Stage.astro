@@ -3,17 +3,18 @@ import Cross from "./Cross.astro";
 import Eyebrow from "./Eyebrow.astro";
 
 /**
- * One stage of the story: a line across the page with crosses where it meets
- * the grid, the stage's name, its heading and, in the slot, its text.
- * Lives inside Story, which sets what it reads: --indent and --line-1 (the
- * first column's edge) from 1024px, and the container its 100cqw refers to.
+ * One stage of the story: below 1024px a line across the page with crosses
+ * where it meets the grid, then the stage's name, its heading and, in the
+ * slot, its text. Lives inside Story, which sets what it reads: --indent from
+ * 1024px, and the container its 100cqw refers to.
  *
  * The heading's id and data-stage are what issue 05 watches to switch the
  * scene.
  *
  * Mobile and tablet: one column, as wide as the header's text, 48px above at
  * 390 and 56px at 768; stage 1 has no line of its own, the strip's bottom
- * line stands in its place. Desktop: the second and third columns, two
+ * line stands in its place. Desktop: no line (Grid's page rows run through
+ * the story); the second and third columns, two
  * indents in from the lines, 72px above (StageDesktop artboards). Below: 80px
  * at 390 (design system README), 120 at 768, 128 at 1024 and 160 from 1280,
  * the room the whole-stage artboards (W768/W1024/W1280Stage4) leave under
@@ -31,12 +32,10 @@ const { stage, eyebrow, title } = Astro.props;
 
 <section class="stage" aria-labelledby={`stage-${stage}`}>
   <div class="line" aria-hidden="true">
-    {[0, 1, 2, 3].map((i) => (
-      <span class="edge" data-edge={i}>
-        <Cross
-          left={`round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`}
-        />
-      </span>
+    {[0, 1, 2].map((i) => (
+      <Cross
+        left={`round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`}
+      />
     ))}
   </div>
   <Eyebrow as="p">{eyebrow}</Eyebrow>
@@ -80,17 +79,9 @@ const { stage, eyebrow, title } = Astro.props;
     display: none;
   }
 
-  .edge {
-    display: contents;
-  }
-
-  [data-edge="3"] {
-    display: none;
-  }
-
   /*
-   * The line runs on behind the scene to the page's left edge, with a cross
-   * on every column edge, the frame line's included, as on the first screen.
+   * Desktop: no line of its own; Grid's page rows run on through the story,
+   * under the scene, which covers them.
    */
   @media (width >= 1024px) {
     .stage {
@@ -101,16 +92,7 @@ const { stage, eyebrow, title } = Astro.props;
     }
 
     .line {
-      right: calc(-1 * var(--frame));
-      left: calc(-1 * var(--line-1));
-    }
-
-    .stage:first-child .line {
-      display: block;
-    }
-
-    [data-edge="3"] {
-      display: contents;
+      display: none;
     }
   }
 </style>
