@@ -35,7 +35,7 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
       <h2 id="product-title" class="type-h2-fluid">
         {t.title}
       </h2>
-      <p class="lead type-body lg:type-lead">{t.lead}</p>
+      <p class="lead text-ink-body type-lead-fluid">{t.lead}</p>
     </div>
 
     <div class="cases">
@@ -125,10 +125,6 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
   h2,
   .lead {
     max-width: var(--text-span, none);
-  }
-
-  .lead {
-    color: var(--color-ink-body);
   }
 
   .cases,
@@ -223,10 +219,6 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
    * stand on the grid's columns.
    */
   @media (width >= 1024px) {
-    .lead {
-      font-size: calc(16px + var(--to-1280) + var(--to-1440));
-    }
-
     .cards {
       display: none;
     }

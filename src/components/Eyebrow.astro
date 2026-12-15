@@ -31,26 +31,12 @@ const {
 
 <Tag
   class:list={[
-    "eyebrow",
+    "uppercase",
     size === "md" ? "type-eyebrow-m lg:type-eyebrow" : "type-eyebrow-m",
-    `tone-${tone}`,
+    tone === "dark" ? "text-dark-text" : "text-ink-muted",
     className,
   ]}
   {...rest}
 >
   <slot />
 </Tag>
-
-<style>
-  .eyebrow {
-    text-transform: uppercase;
-  }
-
-  .tone-light {
-    color: var(--color-ink-muted);
-  }
-
-  .tone-dark {
-    color: var(--color-dark-text);
-  }
-</style>

@@ -21,40 +21,17 @@ interface Props {
 const { label, size, note, description, class: className } = Astro.props;
 ---
 
-<div class:list={["row", className]}>
-  <div class="line">
-    <span class="label type-label">{label}</span>
+<div class:list={["border-t border-ink pt-16", className]}>
+  <div class="flex flex-wrap items-baseline justify-between gap-16">
+    <span class="font-medium type-label">{label}</span>
     <Price size={size} note={note}>
       <slot />
     </Price>
   </div>
-  {description && <p class="description type-body-sm">{description}</p>}
+  {/* 6px under the row, as the founders artboards draw it (16 in the README). */}
+  {description && (
+    <p class="mt-6 text-ink-muted type-body-sm lg:max-w-(--text-span)">
+      {description}
+    </p>
+  )}
 </div>
-
-<style>
-  @reference "../styles/global.css";
-
-  .row {
-    padding-top: --spacing(16);
-    border-top: 1px solid var(--color-ink);
-  }
-
-  .line {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: --spacing(16);
-  }
-
-  .label {
-    font-weight: 500;
-  }
-
-  /* 6px under the row, as the founders artboards draw it (16 in the README). */
-  .description {
-    max-width: var(--text-span, none);
-    margin-top: --spacing(6);
-    color: var(--color-ink-muted);
-  }
-</style>

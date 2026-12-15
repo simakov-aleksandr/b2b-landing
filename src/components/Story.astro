@@ -39,13 +39,13 @@ const { compare } = automation;
 
       <div class="stages" data-stages>
         <Stage stage={1} eyebrow={manual.eyebrow} title={manual.title}>
-          <p class="text type-body lg:type-lead">{manual.text}</p>
+          <p class="text-ink-body type-lead-fluid">{manual.text}</p>
           <ChipChain items={manual.chain} label={manual.chainLabel} />
         </Stage>
 
         <Stage stage={2} eyebrow={assistant.eyebrow} title={assistant.title}>
           {assistant.text.map((text) => (
-            <p class="text type-body lg:type-lead">{text}</p>
+            <p class="text-ink-body type-lead-fluid">{text}</p>
           ))}
           <PriceRow class="mt-8" label={assistant.price.label}>
             {assistant.price.amount}
@@ -54,7 +54,7 @@ const { compare } = automation;
 
         <Stage stage={3} eyebrow={services.eyebrow} title={services.title}>
           {services.text.map((text) => (
-            <p class="text type-body lg:type-lead">{text}</p>
+            <p class="text-ink-body type-lead-fluid">{text}</p>
           ))}
           <div class="example">
             <Eyebrow as="h3" size="sm">
@@ -68,7 +68,7 @@ const { compare } = automation;
         </Stage>
 
         <Stage stage={4} eyebrow={automation.eyebrow} title={automation.title}>
-          <p class="text type-body lg:type-lead">{automation.text}</p>
+          <p class="text-ink-body type-lead-fluid">{automation.text}</p>
           {automation.examples.map((example) => (
             <div class="example">
               <Eyebrow as="h3" size="sm">
@@ -130,10 +130,6 @@ const { compare } = automation;
   /* Mobile and tablet: the strip pins to the whole story, not to a wrapper. */
   .scene-slot {
     display: contents;
-  }
-
-  .text {
-    color: var(--color-ink-body);
   }
 
   /* The examples: a white card in a line frame, with rounded corners. */
@@ -223,10 +219,6 @@ const { compare } = automation;
 
     .scene-slot {
       display: block;
-    }
-
-    .text {
-      font-size: calc(16px + var(--to-1280) + var(--to-1440));
     }
 
     .example {

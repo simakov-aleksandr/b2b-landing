@@ -26,6 +26,14 @@ bun run astro dev --background
 
 Manage the background server with `bun run astro dev stop`, `bun run astro dev status` and `bun run astro dev logs`.
 
+## Styles
+
+- Layout, spacing, colors and borders are Tailwind utilities in the markup. One spacing unit is 1px: `gap-40` is 40px.
+- A component's `<style>` holds only what utilities make unreadable: fluid sizes (`calc()` with `--to-*`), masks, container queries, complex selectors.
+- Text styles are the `type-*` utilities in `src/styles/global.css`. A fluid size used by several components becomes a `type-*-fluid` utility there.
+- Set each property of an element in one place. Rules in `<style>` always beat utilities, which sit in a cascade layer. The one exception: `<style>` may refine the font size of a `type-*` class.
+- The `class` prop of a component only places it from outside: margins, size, position in the parent's grid. What is inside changes through props.
+
 ## Checks and git
 
 hk (`hk.pkl`) runs the checks as git hooks:
