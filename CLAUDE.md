@@ -10,12 +10,13 @@ Aleksandr Simakov's personal site: a static Astro 7 site. The repository is publ
 
 ## Commands
 
-| Command         | What it does                                                    |
-| --------------- | --------------------------------------------------------------- |
-| `bun run dev`   | Dev server at `localhost:4321`                                  |
-| `bun run build` | Production build to `dist/`                                     |
-| `bun run check` | `hk check`: every check, read-only (the same set as `pre-push`) |
-| `bun run fix`   | `hk fix`: apply formatter and linter fixes                      |
+| Command         | What it does                                                                       |
+| --------------- | ---------------------------------------------------------------------------------- |
+| `bun run dev`   | Dev server at `localhost:4321`                                                     |
+| `bun run build` | Production build to `dist/`                                                        |
+| `bun run check` | `hk check`: every check, read-only (the `pre-push` set without the scenario tests) |
+| `bun run fix`   | `hk fix`: apply formatter and linter fixes                                         |
+| `bun run test`  | Playwright scenario tests in `tests/`, in Google Chrome                            |
 
 When starting the dev server, use background mode:
 
@@ -31,11 +32,12 @@ hk (`hk.pkl`) runs the checks as git hooks:
 
 - `pre-commit`, on staged files: oxfmt, `oxlint --fix` and `stylelint --fix` on CSS and `.astro` files (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on the staged lines.
 - `commit-msg`: commitlint, Conventional Commits.
-- `pre-push`, on the pushed range: oxfmt, oxlint, stylelint, `astro check`, knip, `astro build`, betterleaks on every pushed commit.
+- `pre-push`, on the pushed range: oxfmt, oxlint, stylelint, `astro check`, knip, `astro build`, the Playwright scenario tests, betterleaks on every pushed commit.
 
 Rules:
 
 - Before reporting work as done, run `bun run check`; it must pass.
+- After changing the page or `tests/`, run `bun run test` yourself as well; it must pass. Chrome cannot start inside the sandbox, so `sandbox.excludedCommands` runs `bun run test *` outside it. Run it as a plain command, not chained with `&&` or `cd`, or it stays sandboxed.
 - When a hook fails, fix the cause. Never bypass hooks (`--no-verify`, `-n`, `HK=0`) and never edit `.git/hooks`.
 - Commit with Conventional Commits messages. Never push: the human pushes.
 

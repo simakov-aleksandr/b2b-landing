@@ -4,16 +4,13 @@
 const telegramUser = "iamsssa";
 const telegram = `https://t.me/${telegramUser}`;
 
-/**
- * The Google Calendar booking page. Until it exists, "Выбрать время звонка"
- * leads to Telegram (spec decision 8); the real link is a release blocker.
- */
-const booking: string | undefined = undefined;
+/** The Google Calendar booking page, behind "Выбрать время звонка". */
+const booking = "https://calendar.app.google/S1EZrZaUEp4s9G1E6";
 
 export const contacts = {
   telegram,
   telegramHandle: `@${telegramUser}`,
-  booking: booking ?? telegram,
+  booking,
   email: "aleksandr@simakov.dev",
 } as const;
 
