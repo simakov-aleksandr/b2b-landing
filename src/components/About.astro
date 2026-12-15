@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import portrait from "../assets/portrait.webp";
+import portrait from "../assets/portrait-about.webp";
 import { ru } from "../i18n/ru";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
@@ -50,7 +50,6 @@ const t = ru.about;
 
   .photo {
     height: calc(360px + 60 * var(--to-768));
-    background: var(--color-surface-gray);
   }
 
   p {
@@ -72,7 +71,7 @@ const t = ru.about;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       column-gap: var(--col-gap);
-      align-items: end;
+      align-items: center;
     }
 
     .photo {
