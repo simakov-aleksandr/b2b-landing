@@ -28,8 +28,8 @@ import Grid from "./Grid.astro";
  * a cross-size under the header line, centred behind it, 187px wide at most at
  * 390px and 514px from 768px; it shrinks to stay 24px above the text and hides
  * before it gets too small, the name with it: on a 390px wide screen, under
- * about 750px tall. It ends at the waist, its bottom fading out over 38% of
- * its height.
+ * about 735px tall, and on any phone screen narrower than 360px. It ends at
+ * the waist, its bottom fading out over 38% of its height.
  *
  * The fade is variant A of the canvas's photo crop prototype, now in every
  * Main artboard: a mask from transparent to opaque through 16%, 50% and 84%.
@@ -148,11 +148,13 @@ const t = ru.firstScreen;
   }
 
   /*
-   * Under 120px tall, about two thirds of its full height, the portrait hides,
-   * and the name with it, so the text never runs into it: on a 390px wide
-   * screen, under about 750px tall.
+   * Under 107px tall, about 60% of its full height, the portrait hides, and
+   * the name with it, so the text never runs into it: on a 390px wide screen,
+   * under about 735px tall. The slot is 131px tall then: 24px more, the gap
+   * above the text. A full-height 360px wide screen, the narrowest to show the
+   * portrait, leaves it just over that.
    */
-  @container (height < 144px) {
+  @container (height < 131px) {
     .photo,
     .name {
       display: none;
