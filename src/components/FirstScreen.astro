@@ -45,8 +45,11 @@ const t = ru.firstScreen;
     style={`--portrait-ratio: ${portrait.width / portrait.height}`}
   >
     <div class="stage">
-      <div class="name type-name-display" aria-hidden="true">
-        <span class="type-name-display">{ru.nameDisplay}</span>
+      <div
+        class="name absolute text-center whitespace-nowrap text-surface-gray type-name-display"
+        aria-hidden="true"
+      >
+        <span class="block type-name-display">{ru.nameDisplay}</span>
       </div>
       <div class="photo">
         <Image
@@ -60,14 +63,14 @@ const t = ru.firstScreen;
         />
       </div>
     </div>
-    <div class="text">
-      <div class="heading">
-        <p class="kicker type-kicker">{t.kicker}</p>
+    <div class="text relative flex flex-col">
+      <div class="heading flex flex-col">
+        <p class="text-ink-muted type-kicker">{t.kicker}</p>
         <h1 id="first-screen-title" class="type-h1-m lg:type-h1">
           {t.title}
         </h1>
       </div>
-      <p class="lead type-body">{t.lead}</p>
+      <p class="lead text-ink-body type-body">{t.lead}</p>
       <ContactPair class="mt-4 lg:mt-0" />
     </div>
   </div>
@@ -169,14 +172,10 @@ const t = ru.firstScreen;
   .name {
     --name-ratio: 4.9;
 
-    position: absolute;
     top: calc(var(--spacing-inset-m) - var(--spacing-cross-size));
     right: var(--inset);
     left: var(--inset);
     container-type: inline-size;
-    color: var(--color-surface-gray);
-    text-align: center;
-    white-space: nowrap;
   }
 
   /*
@@ -186,36 +185,22 @@ const t = ru.firstScreen;
    * together at a smaller size. The box is trimmed to the capitals.
    */
   .name span {
-    display: block;
     font-size: min(1em, 100cqw / var(--name-ratio), var(--row-h) / 0.86);
     text-box: trim-both cap alphabetic;
   }
 
   .text {
-    position: relative;
-    display: flex;
-    flex-direction: column;
     gap: --spacing(12);
     padding-inline: var(--inset);
   }
 
   .heading {
-    display: flex;
-    flex-direction: column;
     gap: --spacing(8);
-  }
-
-  .kicker {
-    color: var(--color-ink-muted);
   }
 
   /* h1-m at 390px, 42px at 768px, and on up to the desktop size at 1024px. */
   h1 {
     font-size: max(34px, 34px + (100vw - 390px) * 8 / 378);
-  }
-
-  .lead {
-    color: var(--color-ink-body);
   }
 
   @media (width >= 768px) {

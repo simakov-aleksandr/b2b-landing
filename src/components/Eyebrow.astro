@@ -8,12 +8,12 @@ import type { HTMLAttributes } from "astro/types";
  * it as words.
  * Spec: the design system's components/Eyebrow/README.md and index.d.ts.
  */
-type Props = HTMLAttributes<"th"> & {
+type Props = HTMLAttributes<"div"> & {
   /**
-   * The element: `h2` for the footer's columns, `h3` for the story's examples,
-   * `th` in the founders table.
+   * The element: `h2` for the footer's columns, `h3` for the story's examples.
+   * In a table heading the eyebrow goes inside the `th`.
    */
-  as?: "div" | "p" | "h2" | "h3" | "th";
+  as?: "div" | "p" | "h2" | "h3";
   /** md: eyebrow from 1024px, eyebrow-m below; sm: eyebrow-m at every width. */
   size?: "md" | "sm";
   /** light: ink-muted; dark: dark-text, on ink. */

@@ -21,49 +21,57 @@ const t = ru.founders;
 const cases = t.cases;
 
 /**
- * The column headings are Eyebrow's own th elements, out of reach of this
- * component's scoped styles: they keep the column gap on their right, like
- * every cell, and stand 28px above the first row.
+ * The column headings keep the column gap on their right, like every cell, and
+ * stand 28px above the first row.
  */
 const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
 ---
 
 <AfterSceneSection id="product" tone="gray" aria-labelledby="product-title">
-  <div class="founders">
-    <div class="intro">
+  <div class="flex flex-col gap-28 md:gap-40">
+    <div class="flex flex-col gap-12 md:gap-16">
       <Eyebrow>{t.eyebrow}</Eyebrow>
-      <h2 id="product-title" class="type-h2-fluid">
+      <h2 id="product-title" class="type-h2-fluid lg:max-w-(--text-span)">
         {t.title}
       </h2>
-      <p class="lead text-ink-body type-lead-fluid">{t.lead}</p>
+      <p class="text-ink-body type-lead-fluid lg:max-w-(--text-span)">
+        {t.lead}
+      </p>
     </div>
 
-    <div class="cases">
-      <table>
-        <caption>
+    <div class="mt-8">
+      {/*
+        The table reaches one column gap past the content on the right, and
+        every cell keeps that gap on its right, so the three columns stand on
+        the grid's columns.
+      */}
+      <table class="-mr-(--col-gap) hidden w-[calc(100%+var(--col-gap))] table-fixed border-collapse lg:table">
+        <caption class="pb-16 text-left">
           <h3 class="type-subhead">{cases.title}</h3>
         </caption>
         <thead>
           <tr>
-            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
-              {cases.symptom}
-            </Eyebrow>
-            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
-              {cases.fix}
-            </Eyebrow>
-            <Eyebrow as="th" size="sm" scope="col" class={headingClass}>
-              {cases.proof}
-            </Eyebrow>
+            <th scope="col" class={headingClass}>
+              <Eyebrow size="sm">{cases.symptom}</Eyebrow>
+            </th>
+            <th scope="col" class={headingClass}>
+              <Eyebrow size="sm">{cases.fix}</Eyebrow>
+            </th>
+            <th scope="col" class={headingClass}>
+              <Eyebrow size="sm">{cases.proof}</Eyebrow>
+            </th>
           </tr>
         </thead>
         <tbody>
           {cases.rows.map((row) => (
             <tr>
-              <th scope="row" class="type-label">
+              <th scope="row" class="text-left align-top type-label">
                 {row.symptom}
               </th>
-              <td class="type-body">{row.fix}</td>
-              <td>
+              <td class="text-left align-top text-ink-body type-body">
+                {row.fix}
+              </td>
+              <td class="text-left align-top">
                 <Fact value={row.fact}>{row.proof}</Fact>
               </td>
             </tr>
@@ -71,19 +79,19 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
         </tbody>
       </table>
 
-      <div class="cards">
+      <div class="flex flex-col gap-12 md:gap-16 lg:hidden">
         <h3 class="type-subhead">{cases.title}</h3>
         {/* role="list": Safari drops the list role of a list without bullets. */}
-        <ul role="list">
+        <ul role="list" class="flex flex-col gap-40 md:gap-32">
           {cases.rows.map((row) => (
-            <li class="card">
+            <li class="flex flex-col gap-10 md:gap-14 md:border-t md:border-line-gray md:pt-20">
               <h4 class="type-label">{row.symptom}</h4>
-              <div class="card-cells">
-                <div class="cell">
+              <div class="flex flex-col gap-10 md:grid md:grid-cols-2 md:gap-x-(--col-gap)">
+                <div class="flex flex-col gap-4">
                   <Eyebrow size="sm">{cases.fix}</Eyebrow>
-                  <p class="fix type-body-sm">{row.fix}</p>
+                  <p class="text-ink-body type-body-sm">{row.fix}</p>
                 </div>
-                <div class="cell">
+                <div class="flex flex-col gap-4">
                   <Eyebrow size="sm">{cases.proof}</Eyebrow>
                   <Fact value={row.fact}>{row.proof}</Fact>
                 </div>
@@ -94,158 +102,24 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
       </div>
     </div>
 
-    <div class="rows">
+    <div class="mt-8 flex flex-col gap-16 md:gap-20">
       <PriceRow label={t.audit.label} description={t.audit.description}>
         {t.audit.price}
       </PriceRow>
       <PriceRow label={t.production.label}>{t.production.price}</PriceRow>
     </div>
 
-    <div class="cta">
+    {/* Full width on mobile, as wide as its text from 768px. */}
+    <div class="flex flex-col md:items-start">
       <Button href={contacts.telegram}>{t.cta}</Button>
     </div>
   </div>
 </AfterSceneSection>
 
 <style>
-  @reference "../styles/global.css";
-
-  .founders {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(28);
-  }
-
-  .intro {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(12);
-  }
-
-  h2,
-  .lead {
-    max-width: var(--text-span, none);
-  }
-
-  .cases,
-  .rows {
-    margin-top: --spacing(8);
-  }
-
-  /* Mobile and tablet: one card per symptom. */
-  table {
-    display: none;
-  }
-
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(12);
-  }
-
-  .cards ul {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(40);
-  }
-
-  .card,
-  .card-cells {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(10);
-  }
-
-  .cell {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(4);
-  }
-
-  .fix {
-    color: var(--color-ink-body);
-  }
-
-  .rows {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(16);
-  }
-
-  /* Full width on mobile, as wide as its text from 768px. */
-  .cta {
-    display: flex;
-    flex-direction: column;
-  }
-
-  @media (width >= 768px) {
-    .founders {
-      gap: --spacing(40);
-    }
-
-    .intro,
-    .cards {
-      gap: --spacing(16);
-    }
-
-    .cards ul {
-      gap: --spacing(32);
-    }
-
-    .card {
-      gap: --spacing(14);
-      padding-top: --spacing(20);
-      border-top: 1px solid var(--color-line-gray);
-    }
-
-    .card-cells {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--col-gap);
-    }
-
-    .rows {
-      gap: --spacing(20);
-    }
-
-    .cta {
-      align-items: flex-start;
-    }
-  }
-
-  /*
-   * Desktop: the table. It reaches one column gap past the content on the
-   * right, and every cell keeps that gap on its right, so the three columns
-   * stand on the grid's columns.
-   */
-  @media (width >= 1024px) {
-    .cards {
-      display: none;
-    }
-
-    table {
-      display: table;
-      width: calc(100% + var(--col-gap));
-      margin-right: calc(-1 * var(--col-gap));
-      border-collapse: collapse;
-      table-layout: fixed;
-    }
-
-    caption {
-      padding-bottom: --spacing(16);
-      text-align: left;
-    }
-
-    /* Rows 36px apart at 1024, 44px from 1280. */
-    tbody th,
-    td {
-      padding: 0 var(--col-gap) calc(36px + 8 * var(--to-1280)) 0;
-      text-align: left;
-      vertical-align: top;
-    }
-
-    td.type-body {
-      color: var(--color-ink-body);
-    }
+  /* Rows 36px apart at 1024, 44px from 1280. */
+  tbody th,
+  td {
+    padding: 0 var(--col-gap) calc(36px + 8 * var(--to-1280)) 0;
   }
 </style>

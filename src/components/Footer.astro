@@ -10,28 +10,38 @@ import Eyebrow from "./Eyebrow.astro";
  * them the name display in dark-name, from frame line to frame line.
  */
 const t = ru.footer;
+
+const linkClass =
+  "inline-flex min-h-hit-min items-center text-dark-text underline underline-offset-5 hover:text-dark-link-hover focus-visible:outline-dark-text";
 ---
 
 <AfterSceneSection as="footer" id="contacts" tone="dark" space="footer">
-  <div class="cols type-body-sm">
-    <div class="col">
-      <Eyebrow as="h2" tone="dark" class="pb-8">
+  <div class="flex flex-col gap-32 type-body-sm md:grid md:grid-cols-2 md:gap-x-(--col-gap) lg:grid-cols-3">
+    <div class="flex flex-col">
+      <Eyebrow as="h2" tone="dark" class="mb-8">
         {t.contact}
       </Eyebrow>
       {/* role="list": Safari drops the list role of a list without bullets. */}
       <ul role="list">
         <li>
-          <a href={contacts.telegram} target="_blank" rel="noopener">
+          <a
+            href={contacts.telegram}
+            target="_blank"
+            rel="noopener"
+            class={linkClass}
+          >
             {t.telegram}: {contacts.telegramHandle}
           </a>
         </li>
         <li>
-          <a href={`mailto:${contacts.email}`}>{contacts.email}</a>
+          <a href={`mailto:${contacts.email}`} class={linkClass}>
+            {contacts.email}
+          </a>
         </li>
       </ul>
     </div>
-    <div class="col text">
-      <Eyebrow as="h2" tone="dark" class="pb-8">
+    <div class="flex flex-col gap-6 text-dark-muted">
+      <Eyebrow as="h2" tone="dark" class="mb-8">
         {t.details}
       </Eyebrow>
       <p>{company.name}</p>
@@ -43,53 +53,23 @@ const t = ru.footer;
         {t.taxNumber}: {company.taxNumber}
       </p>
     </div>
-    <div class="col text">
-      <Eyebrow as="h2" tone="dark" class="pb-8">
+    <div class="flex flex-col gap-6 text-dark-muted">
+      <Eyebrow as="h2" tone="dark" class="mb-8">
         {t.data}
       </Eyebrow>
       <p>{t.dataText}</p>
     </div>
   </div>
-  <div class="name type-name-display" aria-hidden="true">
-    <span class="type-name-display">{ru.nameDisplay}</span>
+  <div
+    class="name text-center whitespace-nowrap text-dark-name type-name-display"
+    aria-hidden="true"
+  >
+    <span class="block type-name-display">{ru.nameDisplay}</span>
   </div>
 </AfterSceneSection>
 
 <style>
   @reference "../styles/global.css";
-
-  .cols {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(32);
-  }
-
-  .col {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .text {
-    gap: --spacing(6);
-    color: var(--color-dark-muted);
-  }
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--spacing-hit-min);
-    color: var(--color-dark-text);
-    text-decoration: underline;
-    text-underline-offset: 5px;
-  }
-
-  a:hover {
-    color: var(--color-dark-link-hover);
-  }
-
-  a:focus-visible {
-    outline-color: var(--color-dark-text);
-  }
 
   /*
    * From frame line to frame line. «СИМАКОВ» is 4.9 times as wide as its size
@@ -103,33 +83,19 @@ const t = ru.footer;
     margin: --spacing(48) calc(var(--frame) - var(--pad-r)) 0
       calc(var(--frame) - var(--pad-l));
     container-type: inline-size;
-    color: var(--color-dark-name);
-    text-align: center;
-    white-space: nowrap;
   }
 
   .name span {
-    display: block;
     font-size: min(1em, 100cqw / var(--name-ratio));
   }
 
   @media (width >= 768px) {
-    .cols {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: var(--col-gap);
-    }
-
     .name {
       --name-ratio: 5.075;
     }
   }
 
   @media (width >= 1024px) {
-    .cols {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-    }
-
     .name {
       margin-top: calc(48px + 8 * var(--to-1280));
     }

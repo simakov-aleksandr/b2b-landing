@@ -17,22 +17,41 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
   href: `#${id}`,
   label,
 }));
+
+/** The logo and the nav hide the grid lines that run under them. */
+const logoClass =
+  "inline-flex min-h-hit-min items-center bg-surface text-ink no-underline type-logo hover:text-ink-muted";
+const iconButtonClass =
+  "flex size-hit-min cursor-pointer items-center justify-end text-ink";
 ---
 
-<header class="header">
+{/*
+  The line under the header sits on header-h, where the frame starts. The
+  header cuts its crosses at its bottom edge: on the first screen the frame's
+  own crosses draw the lower halves; further down nothing hangs over the page.
+*/}
+<header class="fixed inset-x-0 top-0 z-10 h-[calc(var(--spacing-header-h-m)+1px)] overflow-clip lg:h-[calc(var(--spacing-header-h)+1px)]">
   <Grid as="div" topLine={false} bottomLine pageRows={false} class="h-full">
-    <div class="bar">
-      <a href="/" class="logo type-logo">
+    <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
+      <a href="/" class={logoClass}>
         {t.logo}
       </a>
-      <nav aria-label={t.navLabel} class="nav type-nav">
+      <nav
+        aria-label={t.navLabel}
+        class="nav hidden items-center bg-surface type-nav lg:flex"
+      >
         {links.map(({ href, label }) => (
-          <a href={href}>{label}</a>
+          <a
+            href={href}
+            class="inline-flex min-h-hit-min items-center text-ink underline underline-offset-6 hover:text-ink-muted"
+          >
+            {label}
+          </a>
         ))}
       </nav>
       <button
         type="button"
-        class="icon-button menu-open"
+        class:list={[iconButtonClass, "lg:hidden"]}
         aria-label={t.openMenu}
         aria-haspopup="dialog"
         aria-controls="menu"
@@ -56,14 +75,19 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
   </Grid>
 </header>
 
-<dialog id="menu" class="menu" aria-label={t.menuLabel} data-menu>
-  <div class="bar">
-    <a href="/" class="logo type-logo">
+<dialog
+  id="menu"
+  class="size-full max-h-none max-w-none bg-surface text-ink"
+  aria-label={t.menuLabel}
+  data-menu
+>
+  <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
+    <a href="/" class={logoClass}>
       {t.logo}
     </a>
     <button
       type="button"
-      class="icon-button"
+      class={iconButtonClass}
       aria-label={t.closeMenu}
       autofocus
       commandfor="menu"
@@ -85,9 +109,12 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
       </svg>
     </button>
   </div>
-  <nav aria-label={t.navLabel} class="menu-nav">
+  <nav aria-label={t.navLabel} class="menu-nav flex flex-col gap-8">
     {links.map(({ href, label }) => (
-      <a href={href} class="type-h1-m">
+      <a
+        href={href}
+        class="flex min-h-56 items-center text-ink no-underline type-h1-m hover:text-ink-muted"
+      >
         {label}
       </a>
     ))}
@@ -132,21 +159,6 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
   @reference "../styles/global.css";
 
   /*
-   * The line under the header sits on header-h, where the frame starts. The
-   * header cuts its crosses at its bottom edge: on the first screen the frame's
-   * own crosses draw the lower halves; further down nothing hangs over the page.
-   */
-  .header {
-    position: fixed;
-    overflow: clip;
-    z-index: 10;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: calc(var(--spacing-header-h-m) + 1px);
-  }
-
-  /*
    * Below 1024px the logo lines up with the text of the first screen: inset-m
    * from the edges, or the text column centred on wider screens. The icon
    * button's box reaches 4px past the text, so its lines end where the text does.
@@ -157,93 +169,16 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
       (100% - var(--container-text-column)) / 2
     );
 
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: --spacing(24);
-    height: var(--spacing-header-h-m);
     padding: 0 calc(var(--inset) - --spacing(4)) 0 var(--inset);
   }
 
-  a {
-    display: inline-flex;
-    align-items: center;
-    min-height: var(--spacing-hit-min);
-    color: var(--color-ink);
-  }
-
-  a:hover {
-    color: var(--color-ink-muted);
-  }
-
-  /* The logo and the nav hide the grid lines that run under them. */
-  .logo,
-  .nav {
-    background: var(--color-surface);
-  }
-
-  .logo {
-    text-decoration: none;
-  }
-
-  .nav {
-    display: none;
-    align-items: center;
-    gap: --spacing(40);
-  }
-
-  .nav a {
-    text-decoration: underline;
-    text-underline-offset: --spacing(6);
-  }
-
-  .icon-button {
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    width: var(--spacing-hit-min);
-    height: var(--spacing-hit-min);
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--color-ink);
-    cursor: pointer;
-  }
-
-  .menu {
-    width: 100%;
-    max-width: none;
-    height: 100%;
-    max-height: none;
-    margin: 0;
-    padding: 0;
-    border: 0;
-    background: var(--color-surface);
-    color: var(--color-ink);
-  }
-
   .menu-nav {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(8);
     padding: var(--spacing-inset-m)
       max(var(--spacing-inset-m), (100% - var(--container-text-column)) / 2);
   }
 
-  .menu-nav a {
-    display: flex;
-    min-height: --spacing(56);
-    text-decoration: none;
-  }
-
   @media (width >= 1024px) {
-    .header {
-      height: calc(var(--spacing-header-h) + 1px);
-    }
-
     .bar {
-      height: var(--spacing-header-h);
-      margin: 0 var(--spacing-frame-x);
       padding: 0 --spacing(24);
     }
 
@@ -258,16 +193,11 @@ const links = Object.entries(t.nav).map(([id, label]) => ({
 
     /* 32px at 1024, 40px from 1280 (canvas note on intermediate widths). */
     .nav {
-      display: flex;
       gap: clamp(
         --spacing(32),
         --spacing(32) + (100vw - 1024px) / 32,
         --spacing(40)
       );
-    }
-
-    .menu-open {
-      display: none;
     }
   }
 </style>

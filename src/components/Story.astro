@@ -31,13 +31,15 @@ const { compare } = automation;
 ---
 
 <Grid as="div" topLine={false}>
-  <div class="story">
+  {/* 100cqw in here is the story's width, without the fields past 1440px. */}
+  <div class="@container">
     <div class="inner">
-      <div class="scene-slot">
+      {/* Mobile and tablet: the strip pins to the whole story, not to a wrapper. */}
+      <div class="contents lg:block">
         <Scene />
       </div>
 
-      <div class="stages" data-stages>
+      <div data-stages>
         <Stage stage={1} eyebrow={manual.eyebrow} title={manual.title}>
           <p class="text-ink-body type-lead-fluid">{manual.text}</p>
           <ChipChain items={manual.chain} label={manual.chainLabel} />
@@ -56,7 +58,7 @@ const { compare } = automation;
           {services.text.map((text) => (
             <p class="text-ink-body type-lead-fluid">{text}</p>
           ))}
-          <div class="example">
+          <div class="example flex flex-col gap-10 rounded-card border border-line bg-surface text-ink-body">
             <Eyebrow as="h3" size="sm">
               {services.example.eyebrow}
             </Eyebrow>
@@ -70,34 +72,39 @@ const { compare } = automation;
         <Stage stage={4} eyebrow={automation.eyebrow} title={automation.title}>
           <p class="text-ink-body type-lead-fluid">{automation.text}</p>
           {automation.examples.map((example) => (
-            <div class="example">
+            <div class="example flex flex-col gap-10 rounded-card border border-line bg-surface text-ink-body">
               <Eyebrow as="h3" size="sm">
                 {example.eyebrow}
               </Eyebrow>
               {"title" in example && <p class="type-label">{example.title}</p>}
-              <div class="example-text type-body-sm lg:type-body">
+              <div class="flex flex-col gap-8 type-body-sm lg:type-body">
                 {example.text.map((text) => (
                   <p>{text}</p>
                 ))}
               </div>
             </div>
           ))}
-          <div class="compare">
+          {/* «Ассистент или автоматизация?»: the ink card with its three rules. */}
+          <div class="compare flex flex-col gap-14 rounded-card bg-ink text-dark-text">
             <h3 class="compare-title type-fact-m">{compare.title}</h3>
-            <p class="compare-text type-body lg:type-lead">{compare.text}</p>
+            <p class="text-dark-muted type-body lg:type-lead">{compare.text}</p>
             {/* role="list": Safari drops the list role of a list without bullets. */}
-            <ol role="list" class="rules">
+            <ol
+              role="list"
+              class="mt-10 grid gap-20 min-[1440px]:grid-cols-3 min-[1440px]:gap-24"
+            >
+              {/*
+                From 768px to 1439px each rule is a row: the number, then the
+                text. Three rules side by side only from 1440px (canvas note).
+              */}
               {compare.rules.map((rule, i) => (
-                <li class="rule">
-                  <span
-                    class="rule-number type-h2-m md:type-h2-sm"
-                    aria-hidden="true"
-                  >
+                <li class="flex flex-col gap-8 md:grid md:grid-cols-[64px_minmax(0,1fr)] md:gap-x-16 md:border-t md:border-dark-line md:pt-20 min-[1440px]:flex min-[1440px]:border-t-0 min-[1440px]:pt-0">
+                  <span class="type-h2-m md:type-h2-sm" aria-hidden="true">
                     {String(i + 1).padStart(2, "0")}
                   </span>
-                  <div class="rule-body">
+                  <div class="flex flex-col gap-8">
                     <h4 class="type-label">{rule.title}</h4>
-                    <p class="type-body-sm">{rule.text}</p>
+                    <p class="text-dark-muted type-body-sm">{rule.text}</p>
                   </div>
                 </li>
               ))}
@@ -122,77 +129,18 @@ const { compare } = automation;
 <style>
   @reference "../styles/global.css";
 
-  /* 100cqw below is the story's width, without the fields past 1440px. */
-  .story {
-    container-type: inline-size;
-  }
-
-  /* Mobile and tablet: the strip pins to the whole story, not to a wrapper. */
-  .scene-slot {
-    display: contents;
-  }
-
   /* The examples: a white card in a line frame, with rounded corners. */
   .example {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(10);
     padding: calc(18px + 2 * var(--to-768));
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    color: var(--color-ink-body);
   }
 
-  .example-text {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(8);
-  }
-
-  /* «Ассистент или автоматизация?»: the ink card with its three rules. */
   .compare {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(14);
     padding: calc(24px + 4 * var(--to-768));
-    border-radius: var(--radius-card);
-    background: var(--color-ink);
-    color: var(--color-dark-text);
   }
 
   /* fact-m and fact at the artboard widths, as in Fact (24 and 30 drawn). */
   .compare-title {
     font-size: calc(22px + 3 * var(--to-768));
-  }
-
-  .compare-text,
-  .rule-body p {
-    color: var(--color-dark-muted);
-  }
-
-  .rules {
-    display: grid;
-    gap: --spacing(20);
-    margin-top: --spacing(10);
-  }
-
-  .rule,
-  .rule-body {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(8);
-  }
-
-  /* From 768px to 1439px each rule is a row: the number, then the text. */
-  @media (width >= 768px) {
-    .rule {
-      display: grid;
-      grid-template-columns: --spacing(64) minmax(0, 1fr);
-      column-gap: --spacing(16);
-      padding-top: --spacing(20);
-      border-top: 1px solid var(--color-dark-line);
-    }
   }
 
   /*
@@ -217,10 +165,6 @@ const { compare } = automation;
       padding: 0 var(--frame) 0 calc(var(--frame) + 1px);
     }
 
-    .scene-slot {
-      display: block;
-    }
-
     .example {
       padding: --spacing(24);
     }
@@ -231,20 +175,6 @@ const { compare } = automation;
 
     .compare-title {
       font-size: calc(22px + 3 * var(--to-1280) + 3 * var(--to-1440));
-    }
-  }
-
-  /* Three rules side by side only from 1440px (canvas note). */
-  @media (width >= 1440px) {
-    .rules {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: --spacing(24);
-    }
-
-    .rule {
-      display: flex;
-      padding-top: 0;
-      border-top: 0;
     }
   }
 </style>

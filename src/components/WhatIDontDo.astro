@@ -12,7 +12,7 @@ const t = ru.notDoing;
 ---
 
 <AfterSceneSection aria-labelledby="not-doing-title">
-  <div class="not-doing">
+  <div class="not-doing flex flex-col">
     <h2 id="not-doing-title" class="type-h2-sm-m">
       {t.title}
     </h2>
@@ -24,8 +24,6 @@ const t = ru.notDoing;
   @reference "../styles/global.css";
 
   .not-doing {
-    display: flex;
-    flex-direction: column;
     gap: --spacing(20);
   }
 
@@ -35,15 +33,11 @@ const t = ru.notDoing;
 
   @media (width >= 768px) {
     .not-doing {
-      gap: --spacing(24);
+      gap: calc(24px + 4 * var(--to-1440));
     }
   }
 
   @media (width >= 1024px) {
-    .not-doing {
-      gap: calc(24px + 4 * var(--to-1440));
-    }
-
     h2 {
       font-size: calc(28px + 8 * var(--to-1280) + 4 * var(--to-1440));
     }

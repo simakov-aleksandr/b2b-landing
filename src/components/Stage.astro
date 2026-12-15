@@ -30,8 +30,19 @@ interface Props {
 const { stage, eyebrow, title } = Astro.props;
 ---
 
-<section class="stage" aria-labelledby={`stage-${stage}`}>
-  <div class="line" aria-hidden="true">
+<section
+  class="stage group relative flex flex-col gap-16 lg:gap-20"
+  aria-labelledby={`stage-${stage}`}
+>
+  {/*
+    As wide as the content: the crosses stand on the grid's column edges. None
+    on desktop: Grid's page rows run on through the story, under the scene,
+    which covers them.
+  */}
+  <div
+    class="absolute inset-x-0 top-0 h-px bg-(--line-color) group-first:hidden lg:hidden"
+    aria-hidden="true"
+  >
     {[0, 1, 2].map((i) => (
       <Cross
         left={`round(up, var(--frame) + ${i} * (100% - 2 * var(--frame) - 1px) / var(--cols), 1px)`}
@@ -54,10 +65,6 @@ const { stage, eyebrow, title } = Astro.props;
       (100cqw - var(--container-text-column)) / 2
     );
 
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(16);
     min-height: calc(
       100svh - var(--spacing-header-h-m) - var(--spacing-scene-strip-h)
     );
@@ -65,34 +72,11 @@ const { stage, eyebrow, title } = Astro.props;
       calc(80px + 40 * var(--to-768));
   }
 
-  /* As wide as the content: the crosses stand on the grid's column edges. */
-  .line {
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    height: 1px;
-    background: var(--line-color);
-  }
-
-  .stage:first-child .line {
-    display: none;
-  }
-
-  /*
-   * Desktop: no line of its own; Grid's page rows run on through the story,
-   * under the scene, which covers them.
-   */
   @media (width >= 1024px) {
     .stage {
-      gap: --spacing(20);
       min-height: calc(100svh - var(--spacing-header-h));
       padding: --spacing(72) calc(2 * var(--indent) + 1px)
         calc(128px + 32 * var(--to-1280)) calc(2 * var(--indent));
-    }
-
-    .line {
-      display: none;
     }
   }
 </style>
