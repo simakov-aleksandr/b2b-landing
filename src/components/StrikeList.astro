@@ -20,10 +20,13 @@ const { items, size = "md", class: className } = Astro.props;
 ---
 
 {/* role="list": Safari drops the list role of a list without bullets. */}
-<ul role="list" class:list={["strike", `size-${size}`, className]}>
+<ul
+  role="list"
+  class:list={["strike flex flex-wrap", `size-${size}`, className]}
+>
   {items.map((item) => (
-    <li class="type-strike-m">
-      <s>{item}</s>
+    <li class="text-line-cross type-strike-m">
+      <s class="decoration-ink">{item}</s>
     </li>
   ))}
 </ul>
@@ -32,18 +35,11 @@ const { items, size = "md", class: className } = Astro.props;
   @reference "../styles/global.css";
 
   .strike {
-    display: flex;
-    flex-wrap: wrap;
     gap: --spacing(4) --spacing(20);
-  }
-
-  li {
-    color: var(--color-line-cross);
   }
 
   /* 2.5px on the 26px text, 3px from 27px up. */
   s {
-    text-decoration-color: var(--color-ink);
     text-decoration-thickness: clamp(2.5px, (1em - 26px) / 2 + 2.5px, 3px);
   }
 

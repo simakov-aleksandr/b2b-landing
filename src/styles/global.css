@@ -333,6 +333,17 @@
   line-height: 1.5;
 }
 
+/*
+ * The lead between the artboards: body (16px) up to 1024px, 17px at 1280, lead
+ * at 1440. Not in the design system yet.
+ */
+@utility type-lead-fluid {
+  font-family: var(--font-sans);
+  font-size: calc(16px + var(--to-1280) + var(--to-1440));
+  font-weight: 400;
+  line-height: 1.5;
+}
+
 @utility type-body {
   font-family: var(--font-sans);
   font-size: 16px;

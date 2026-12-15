@@ -28,8 +28,8 @@ import Grid from "./Grid.astro";
  * a cross-size under the header line, centred behind it, 187px wide at most at
  * 390px and 514px from 768px; it shrinks to stay 24px above the text and hides
  * before it gets too small, the name with it: on a 390px wide screen, under
- * about 750px tall. It ends at the waist, its bottom fading out over 38% of
- * its height.
+ * about 735px tall, and on any phone screen narrower than 360px. It ends at
+ * the waist, its bottom fading out over 38% of its height.
  *
  * The fade is variant A of the canvas's photo crop prototype, now in every
  * Main artboard: a mask from transparent to opaque through 16%, 50% and 84%.
@@ -45,8 +45,11 @@ const t = ru.firstScreen;
     style={`--portrait-ratio: ${portrait.width / portrait.height}`}
   >
     <div class="stage">
-      <div class="name type-name-display" aria-hidden="true">
-        <span class="type-name-display">{ru.nameDisplay}</span>
+      <div
+        class="name absolute text-center whitespace-nowrap text-surface-gray type-name-display"
+        aria-hidden="true"
+      >
+        <span class="block type-name-display">{ru.nameDisplay}</span>
       </div>
       <div class="photo">
         <Image
@@ -60,14 +63,14 @@ const t = ru.firstScreen;
         />
       </div>
     </div>
-    <div class="text">
-      <div class="heading">
-        <p class="kicker type-kicker">{t.kicker}</p>
+    <div class="text relative flex flex-col">
+      <div class="heading flex flex-col">
+        <p class="text-ink-muted type-kicker">{t.kicker}</p>
         <h1 id="first-screen-title" class="type-h1-m lg:type-h1">
           {t.title}
         </h1>
       </div>
-      <p class="lead type-body lg:type-lead">{t.lead}</p>
+      <p class="lead text-ink-body type-body">{t.lead}</p>
       <ContactPair class="mt-4 lg:mt-0" />
     </div>
   </div>
@@ -148,11 +151,13 @@ const t = ru.firstScreen;
   }
 
   /*
-   * Under 120px tall, about two thirds of its full height, the portrait hides,
-   * and the name with it, so the text never runs into it: on a 390px wide
-   * screen, under about 750px tall.
+   * Under 107px tall, about 60% of its full height, the portrait hides, and
+   * the name with it, so the text never runs into it: on a 390px wide screen,
+   * under about 735px tall. The slot is 131px tall then: 24px more, the gap
+   * above the text. A full-height 360px wide screen, the narrowest to show the
+   * portrait, leaves it just over that.
    */
-  @container (height < 144px) {
+  @container (height < 131px) {
     .photo,
     .name {
       display: none;
@@ -167,14 +172,10 @@ const t = ru.firstScreen;
   .name {
     --name-ratio: 4.9;
 
-    position: absolute;
     top: calc(var(--spacing-inset-m) - var(--spacing-cross-size));
     right: var(--inset);
     left: var(--inset);
     container-type: inline-size;
-    color: var(--color-surface-gray);
-    text-align: center;
-    white-space: nowrap;
   }
 
   /*
@@ -184,36 +185,22 @@ const t = ru.firstScreen;
    * together at a smaller size. The box is trimmed to the capitals.
    */
   .name span {
-    display: block;
     font-size: min(1em, 100cqw / var(--name-ratio), var(--row-h) / 0.86);
     text-box: trim-both cap alphabetic;
   }
 
   .text {
-    position: relative;
-    display: flex;
-    flex-direction: column;
     gap: --spacing(12);
     padding-inline: var(--inset);
   }
 
   .heading {
-    display: flex;
-    flex-direction: column;
     gap: --spacing(8);
-  }
-
-  .kicker {
-    color: var(--color-ink-muted);
   }
 
   /* h1-m at 390px, 42px at 768px, and on up to the desktop size at 1024px. */
   h1 {
     font-size: max(34px, 34px + (100vw - 390px) * 8 / 378);
-  }
-
-  .lead {
-    color: var(--color-ink-body);
   }
 
   @media (width >= 768px) {

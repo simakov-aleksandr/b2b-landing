@@ -17,34 +17,20 @@ interface Props {
 const { value, size = "md", class: className } = Astro.props;
 ---
 
-<div class:list={["fact", `size-${size}`, className]}>
-  <div class="value type-fact-m">{value}</div>
+<div class:list={["flex flex-col gap-8", className]}>
+  <div class:list={["text-ink type-fact-m", size === "md" && "value-md"]}>
+    {value}
+  </div>
   {Astro.slots.has("default") && (
-    <p class="text type-body-sm">
+    <p class="text-ink-muted type-body-sm">
       <slot />
     </p>
   )}
 </div>
 
 <style>
-  @reference "../styles/global.css";
-
-  .fact {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(8);
-  }
-
-  .value {
-    color: var(--color-ink);
-  }
-
-  .text {
-    color: var(--color-ink-muted);
-  }
-
   @media (width >= 1024px) {
-    .size-md .value {
+    .value-md {
       font-size: calc(22px + 3 * var(--to-1280) + 3 * var(--to-1440));
     }
   }

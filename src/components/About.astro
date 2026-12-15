@@ -1,15 +1,14 @@
 ---
 import { Image } from "astro:assets";
-import portrait from "../assets/portrait.webp";
+import portrait from "../assets/portrait-about.webp";
 import { ru } from "../i18n/ru";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
 
 /**
- * About (#about): the portrait on surface-gray and the text with the contact
- * pair. From 1024px the portrait takes the first column and the text the
- * other two, both standing on the bottom; below, the portrait is on top.
- * The first screen's portrait stands in until there is a photo for About.
+ * About (#about): the portrait and the text with the contact pair. From
+ * 1024px the portrait takes the first column and the text the other two,
+ * centred on each other; below, the portrait is on top.
  *
  * The photo's box is 360px high at 390, 420 at 768, 360 at 1024, and 420 from
  * 1280. The portrait fits inside it, standing on its bottom edge.
@@ -18,7 +17,7 @@ const t = ru.about;
 ---
 
 <AfterSceneSection id="about" aria-labelledby="about-title">
-  <div class="about">
+  <div class="flex flex-col gap-24 md:gap-28 lg:grid lg:grid-cols-3 lg:items-center lg:gap-x-(--col-gap)">
     <div class="photo">
       <Image
         src={portrait}
@@ -28,64 +27,24 @@ const t = ru.about;
         class="size-full object-contain object-bottom"
       />
     </div>
-    <div class="text">
+    <div class="flex flex-col gap-24 md:gap-20 lg:col-[2/4] lg:gap-24">
       <h2 id="about-title" class="type-h2-fluid">
         {t.title}
       </h2>
-      <p class="type-body lg:type-lead">{t.text}</p>
+      <p class="text-ink-body type-lead-fluid">{t.text}</p>
       <ContactPair />
     </div>
   </div>
 </AfterSceneSection>
 
 <style>
-  @reference "../styles/global.css";
-
-  .about,
-  .text {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(24);
-  }
-
   .photo {
     height: calc(360px + 60 * var(--to-768));
-    background: var(--color-surface-gray);
-  }
-
-  p {
-    color: var(--color-ink-body);
-  }
-
-  @media (width >= 768px) {
-    .about {
-      gap: --spacing(28);
-    }
-
-    .text {
-      gap: --spacing(20);
-    }
   }
 
   @media (width >= 1024px) {
-    .about {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--col-gap);
-      align-items: end;
-    }
-
     .photo {
       height: calc(360px + 60 * var(--to-1280));
-    }
-
-    .text {
-      grid-column: 2 / 4;
-      gap: --spacing(24);
-    }
-
-    p {
-      font-size: calc(16px + var(--to-1280) + var(--to-1440));
     }
   }
 </style>

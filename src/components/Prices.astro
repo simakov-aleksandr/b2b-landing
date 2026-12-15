@@ -16,128 +16,40 @@ const t = ru.prices;
 ---
 
 <AfterSceneSection id="prices" aria-labelledby="prices-title">
-  <div class="prices">
+  <div class="flex flex-col gap-32 md:gap-40">
     <h2 id="prices-title" class="type-h2-fluid">
       {t.title}
     </h2>
     {/* role="list": Safari drops the list role of a list without bullets. */}
-    <ul role="list" class="packages">
+    <ul
+      role="list"
+      class="flex flex-col gap-36 lg:grid lg:grid-cols-3 lg:gap-x-(--col-gap)"
+    >
       {t.packages.map((item) => (
-        <li class="package">
-          <div class="info">
+        <li class="flex items-end justify-between gap-16 md:gap-24 lg:flex-col lg:items-stretch lg:justify-start lg:gap-10">
+          {/* The eyebrow stands 14px under the vehicle, 28px from 1024px. */}
+          <div class="flex min-w-0 flex-col gap-6 lg:gap-10">
             <VehicleIcon stage={item.stage} />
             <Eyebrow class="mt-8 lg:mt-18">{item.stageName}</Eyebrow>
             <h3 class="type-label">{item.name}</h3>
           </div>
-          <div class="cost">
+          <div class="flex-none lg:mt-auto lg:pt-14">
             <Price size="lg">{item.price}</Price>
           </div>
         </li>
       ))}
     </ul>
-    <div class="rows">
+    <div class="flex flex-col gap-16 md:gap-20">
       <PriceRow label={t.call.label} note={null}>
         {t.call.price}
       </PriceRow>
       <PriceRow label={t.support.label}>{t.support.price}</PriceRow>
     </div>
-    <div class="notes type-body-sm">
+    <div class="flex flex-col gap-6 text-ink-muted type-body-sm lg:max-w-(--text-span)">
       {t.notes.map((note) => (
         <p>{note}</p>
       ))}
-      <p class="offer">{t.offer}</p>
+      <p class="font-semibold text-ink">{t.offer}</p>
     </div>
   </div>
 </AfterSceneSection>
-
-<style>
-  @reference "../styles/global.css";
-
-  .prices {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(32);
-  }
-
-  .packages {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(36);
-  }
-
-  .package {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: --spacing(16);
-  }
-
-  /* The eyebrow stands 14px under the vehicle, 28px from 1024px. */
-  .info {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(6);
-    min-width: 0;
-  }
-
-  .cost {
-    flex: none;
-  }
-
-  .rows {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(16);
-  }
-
-  .notes {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(6);
-    max-width: var(--text-span, none);
-    color: var(--color-ink-muted);
-  }
-
-  .offer {
-    color: var(--color-ink);
-    font-weight: 600;
-  }
-
-  @media (width >= 768px) {
-    .prices {
-      gap: --spacing(40);
-    }
-
-    .package {
-      gap: --spacing(24);
-    }
-
-    .rows {
-      gap: --spacing(20);
-    }
-  }
-
-  @media (width >= 1024px) {
-    .packages {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      column-gap: var(--col-gap);
-    }
-
-    .package {
-      flex-direction: column;
-      align-items: stretch;
-      justify-content: flex-start;
-      gap: --spacing(10);
-    }
-
-    .info {
-      gap: --spacing(10);
-    }
-
-    .cost {
-      margin-top: auto;
-      padding-top: --spacing(14);
-    }
-  }
-</style>

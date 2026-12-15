@@ -24,8 +24,19 @@ const { tone = "light", column = false, class: className } = Astro.props;
 const t = ru.contactPair;
 ---
 
-<div class:list={["pair", `tone-${tone}`, { column }, className]}>
-  <div class="buttons">
+<div
+  class:list={[
+    "flex flex-col gap-12",
+    column && "lg:row-span-2 lg:grid lg:grid-rows-subgrid",
+    className,
+  ]}
+>
+  <div
+    class:list={[
+      "flex flex-col gap-12 md:flex-row md:flex-wrap",
+      column && "lg:flex-col",
+    ]}
+  >
     <Button href={contacts.telegram} tone={tone}>
       {t.telegram}
     </Button>
@@ -33,42 +44,12 @@ const t = ru.contactPair;
       {t.booking}
     </Button>
   </div>
-  <p class="caption type-caption">{t.caption}</p>
+  <p
+    class:list={[
+      "type-caption",
+      tone === "dark" ? "text-dark-muted" : "text-ink-muted",
+    ]}
+  >
+    {t.caption}
+  </p>
 </div>
-
-<style>
-  @reference "../styles/global.css";
-
-  .pair,
-  .buttons {
-    display: flex;
-    flex-direction: column;
-    gap: --spacing(12);
-  }
-
-  .caption {
-    color: var(--color-ink-muted);
-  }
-
-  .tone-dark .caption {
-    color: var(--color-dark-muted);
-  }
-
-  @media (width >= 768px) {
-    .buttons {
-      flex-flow: row wrap;
-    }
-  }
-
-  @media (width >= 1024px) {
-    .column {
-      display: grid;
-      grid-row: span 2;
-      grid-template-rows: subgrid;
-    }
-
-    .column .buttons {
-      flex-direction: column;
-    }
-  }
-</style>
