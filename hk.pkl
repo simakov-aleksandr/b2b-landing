@@ -31,6 +31,20 @@ local build = new Step {
   check = "astro build"
 }
 
+// Scenario tests (tests/, Playwright) on the production build in Chrome.
+// package.json and bun.lock are in the glob: a dependency bump can change
+// the page as much as an edit to src/.
+local e2e = new Step {
+  glob = List(
+    "src/**", "public/**", "tests/**", "playwright.config.ts",
+    "astro.config.mjs", "package.json", "bun.lock"
+  )
+  check = "playwright test"
+  // Its web server builds dist/ again, so `bun run test` serves a fresh
+  // build on its own; the dependency keeps the two builds from overlapping.
+  depends = List("build")
+}
+
 // Fast steps on the selected files; safe on every commit.
 local fast = new Mapping<String, Step> {
   ["oxfmt"] = oxfmt
@@ -69,11 +83,14 @@ hooks {
   ["pre-push"] {
     steps {
       ...full
+      ["e2e"] = e2e
       // Scan every pushed commit, so a secret removed by a later commit still fails.
       ["betterleaks"] = (Builtins.betterleaks) { scan = "commits" }
     }
   }
-  // `hk check` / `bun run check`: the pre-push set, read-only.
+  // `hk check` / `bun run check`: the pre-push set, read-only, without e2e:
+  // Chrome cannot start in the agent sandbox, so `bun run test` runs the
+  // scenario tests on their own, outside it (CLAUDE.md).
   ["check"] {
     steps {
       ...full
