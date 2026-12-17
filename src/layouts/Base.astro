@@ -11,9 +11,12 @@ interface Props {
     title: string;
     description: string;
   };
+  /** Off for the 404 page: it stands for no address of its own. */
+  canonical?: boolean;
 }
 
-const { locale, title, description } = Astro.props.meta;
+const { meta, canonical: hasCanonical = true } = Astro.props;
+const { locale, title, description } = meta;
 const lang = locale.split("_")[0];
 
 // The production address, in dev and preview too: canonical and og:url point there.
@@ -42,11 +45,11 @@ const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {hasCanonical && <link rel="canonical" href={canonical} />}
     <meta name="theme-color" content={themeColor} />
     {/* No og:image yet: the social preview image is out of scope (spec). */}
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {hasCanonical && <meta property="og:url" content={canonical} />}
     <meta property="og:site_name" content={site.hostname} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

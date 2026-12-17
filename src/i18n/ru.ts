@@ -301,4 +301,11 @@ export const ru = {
     dataText:
       "Сайт считает посещения через Vercel Web Analytics без\u00A0cookies. Запись на\u00A0звонок проходит через Google Calendar.",
   },
+  /** The page for addresses that do not exist (404). */
+  notFound: {
+    metaTitle: "Страница не\u00A0найдена | Симаков",
+    title: "Такой страницы нет",
+    text: "Возможно, ссылка устарела. Об\u00A0услугах и\u00A0ценах рассказываю на\u00A0главной.",
+    home: "На\u00A0главную",
+  },
 } as const;
