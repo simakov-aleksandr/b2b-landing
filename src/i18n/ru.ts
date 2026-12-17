@@ -18,6 +18,13 @@ export const ru = {
     description:
       "Создаю автоматизации: сверка цен с\u00A0поставщиком, сбор счетов для\u00A0бухгалтера, связка CRM и\u00A0таблиц. Работаю в\u00A0Будапеште и\u00A0ЕС, первый звонок бесплатный.",
   },
+  /** The site's author, for the structured data. */
+  person: {
+    name: "Александр Симаков",
+    /** The name as the profiles write it. */
+    latinName: "Aleksandr Simakov",
+    jobTitle: "Разработчик автоматизаций",
+  },
   header: {
     logo: "simakov.dev",
     navLabel: "Разделы",

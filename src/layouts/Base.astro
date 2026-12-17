@@ -61,6 +61,7 @@ const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
       cssVariable="--font-inter"
       preload={[{ weight: 400, subset: "cyrillic" }]}
     />
+    <slot name="head" />
   </head>
   <body>
     <slot />

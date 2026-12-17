@@ -11,6 +11,9 @@ import Eyebrow from "./Eyebrow.astro";
  */
 const t = ru.footer;
 
+const { postalCode, city, street } = company.address;
+const address = `${postalCode} ${city}, ${street}`;
+
 const linkClass =
   "inline-flex min-h-hit-min items-center text-dark-text underline underline-offset-5 hover:text-dark-link-hover focus-visible:outline-dark-text";
 ---
@@ -45,7 +48,7 @@ const linkClass =
         {t.details}
       </Eyebrow>
       <p>{company.name}</p>
-      <p>{company.address}</p>
+      <p>{address}</p>
       <p>
         {t.registryNumber}: {company.registryNumber}
       </p>

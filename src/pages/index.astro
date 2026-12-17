@@ -8,12 +8,14 @@ import Header from "../components/Header.astro";
 import HowWeWork from "../components/HowWeWork.astro";
 import Prices from "../components/Prices.astro";
 import Story from "../components/Story.astro";
+import StructuredData from "../components/StructuredData.astro";
 import WhatIDontDo from "../components/WhatIDontDo.astro";
 import { ru } from "../i18n/ru";
 import Base from "../layouts/Base.astro";
 ---
 
 <Base meta={ru.meta}>
+  <StructuredData slot="head" />
   <Header />
   <main>
     <FirstScreen />
