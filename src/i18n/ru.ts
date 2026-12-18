@@ -6,14 +6,24 @@
 export const ru = {
   /** The name display of the first screen and the footer: decoration only. */
   nameDisplay: "СИМАКОВ",
-  /** The page's head: title and description come from the first screen. */
+  /**
+   * The page's head, written for search results and link previews: the service
+   * and the place come first. Neither text is shown on the page.
+   */
   meta: {
     /** Open Graph locale; the page's lang is its language part. */
     locale: "ru_RU",
     title:
-      "Александр Симаков — автоматизация для предпринимателей в\u00A0Будапеште и\u00A0ЕС",
+      "Автоматизация бизнес-процессов в\u00A0Будапеште и\u00A0ЕС | Симаков",
     description:
-      "Создаю автоматизации, которые сами сверяют цены с\u00A0поставщиком, собирают счета из\u00A0почты для\u00A0бухгалтера и\u00A0обновляют данные в\u00A0ваших сервисах.",
+      "Создаю автоматизации: сверка цен с\u00A0поставщиком, сбор счетов для\u00A0бухгалтера, связка CRM и\u00A0таблиц. Работаю в\u00A0Будапеште и\u00A0ЕС, первый звонок бесплатный.",
+  },
+  /** The site's author, for the structured data. */
+  person: {
+    name: "Александр Симаков",
+    /** The name as the profiles write it. */
+    latinName: "Aleksandr Simakov",
+    jobTitle: "Разработчик автоматизаций",
   },
   header: {
     logo: "simakov.dev",
@@ -32,7 +42,7 @@ export const ru = {
   },
   firstScreen: {
     kicker:
-      "Автоматизация для предпринимателей и\u00A0небольших компаний в\u00A0Будапеште и\u00A0ЕС",
+      "Автоматизация бизнес-процессов для\u00A0предпринимателей в\u00A0Будапеште и\u00A0ЕС",
     title: "Настраиваю то, что должно работать само",
     lead: "Создаю автоматизации, которые сами сверяют цены с\u00A0поставщиком, собирают счета из\u00A0почты для\u00A0бухгалтера и\u00A0обновляют данные в\u00A0ваших сервисах. Если вашей задаче хватит ChatGPT, скажу об\u00A0этом на\u00A0первом звонке.",
     portraitAlt: "Александр Симаков",
@@ -278,7 +288,15 @@ export const ru = {
   },
   about: {
     title: "Обо мне",
-    text: "Я\u00A0Александр, 7\u00A0лет в\u00A0разработке: Xsolla, финтех и\u00A0сервисы для\u00A0бизнеса. Живу в\u00A0Будапеште и\u00A0веду свою компанию. Счета выставляю через Számlázz.hu, а\u00A0письма со\u00A0счетами разбирает сервис, который я\u00A0сделал для\u00A0себя. Счёт за\u00A0работу вам выставит моя венгерская компания (Kft.).",
+    text: "Я\u00A0Александр Симаков, 7\u00A0лет в\u00A0разработке: Xsolla, финтех и\u00A0сервисы для\u00A0бизнеса. Живу в\u00A0Будапеште и\u00A0веду свою компанию. Счета выставляю через Számlázz.hu, а\u00A0письма со\u00A0счетами разбирает сервис, который я\u00A0сделал для\u00A0себя. Счёт за\u00A0работу вам выставит моя венгерская компания (Kft.).",
+    /** Ends the text: words and, in their place, links to the profiles. */
+    profiles: [
+      "Опыт можно проверить в\u00A0",
+      { profile: "linkedin" },
+      ", а\u00A0код посмотреть на\u00A0",
+      { profile: "github" },
+      ".",
+    ],
     portraitAlt: "Александр Симаков",
   },
   footer: {
@@ -290,5 +308,12 @@ export const ru = {
     data: "Данные",
     dataText:
       "Сайт считает посещения через Vercel Web Analytics без\u00A0cookies. Запись на\u00A0звонок проходит через Google Calendar.",
+  },
+  /** The page for addresses that do not exist (404). */
+  notFound: {
+    metaTitle: "Страница не\u00A0найдена | Симаков",
+    title: "Такой страницы нет",
+    text: "Возможно, ссылка устарела. Об\u00A0услугах и\u00A0ценах рассказываю на\u00A0главной.",
+    home: "На\u00A0главную",
   },
 } as const;

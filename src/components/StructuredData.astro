@@ -1,0 +1,61 @@
+---
+import { getImage } from "astro:assets";
+import portrait from "../assets/portrait.webp";
+import { company, profiles } from "../config";
+import { ru } from "../i18n/ru";
+
+/**
+ * The home page's structured data (JSON-LD, schema.org) for search engines:
+ * the site, its author and the author's company, linked by @id. It states only
+ * what the page shows, plus the Latin spelling of the author's name. The links
+ * to the profiles tell the author from namesakes.
+ */
+const home = new URL("/", Astro.site).href;
+const image = await getImage({ src: portrait });
+
+const id = {
+  website: `${home}#website`,
+  person: `${home}#person`,
+  organization: `${home}#organization`,
+};
+
+const data = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": id.website,
+      name: new URL(home).hostname,
+      url: home,
+      inLanguage: "ru",
+      publisher: { "@id": id.person },
+    },
+    {
+      "@type": "Person",
+      "@id": id.person,
+      name: ru.person.name,
+      alternateName: ru.person.latinName,
+      url: home,
+      image: new URL(image.src, home).href,
+      jobTitle: ru.person.jobTitle,
+      worksFor: { "@id": id.organization },
+      sameAs: Object.values(profiles).map(({ url }) => url),
+    },
+    {
+      "@type": "Organization",
+      "@id": id.organization,
+      name: company.name,
+      taxID: company.taxNumber,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: company.address.street,
+        postalCode: company.address.postalCode,
+        addressLocality: company.address.city,
+        addressCountry: company.address.country,
+      },
+    },
+  ],
+};
+---
+
+<script is:inline type="application/ld+json" set:html={JSON.stringify(data)} />

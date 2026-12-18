@@ -1,15 +1,20 @@
 ---
-import { company, contacts } from "../config";
+import { company, contacts, profiles } from "../config";
 import { ru } from "../i18n/ru";
 import AfterSceneSection from "./AfterSceneSection.astro";
+import Arrow from "./Arrow.astro";
 import Eyebrow from "./Eyebrow.astro";
 
 /**
- * The footer (#contacts), on ink: contacts, company details and a note on
- * data, in three columns from 1024px, two on tablets and one on mobile; under
- * them the name display in dark-name, from frame line to frame line.
+ * The footer (#contacts), on ink: contacts with the profiles under them,
+ * company details and a note on data, in three columns from 1024px, two on
+ * tablets and one on mobile; under them the name display in dark-name, from
+ * frame line to frame line.
  */
 const t = ru.footer;
+
+const { postalCode, city, street } = company.address;
+const address = `${postalCode} ${city}, ${street}`;
 
 const linkClass =
   "inline-flex min-h-hit-min items-center text-dark-text underline underline-offset-5 hover:text-dark-link-hover focus-visible:outline-dark-text";
@@ -38,6 +43,26 @@ const linkClass =
             {contacts.email}
           </a>
         </li>
+        <li class="flex flex-wrap items-center gap-x-12">
+          {Object.values(profiles).map(({ name, url }, i) => (
+            <>
+              {i > 0 && (
+                <span aria-hidden="true" class="text-line-cross">
+                  ·
+                </span>
+              )}
+              <a
+                href={url}
+                target="_blank"
+                rel="noopener"
+                class:list={[linkClass, "gap-6"]}
+              >
+                {name}
+                <Arrow size={14} />
+              </a>
+            </>
+          ))}
+        </li>
       </ul>
     </div>
     <div class="flex flex-col gap-6 text-dark-muted">
@@ -45,7 +70,7 @@ const linkClass =
         {t.details}
       </Eyebrow>
       <p>{company.name}</p>
-      <p>{company.address}</p>
+      <p>{address}</p>
       <p>
         {t.registryNumber}: {company.registryNumber}
       </p>

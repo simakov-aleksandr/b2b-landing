@@ -1,0 +1,48 @@
+---
+import Button from "../components/Button.astro";
+import Grid from "../components/Grid.astro";
+import Header from "../components/Header.astro";
+import { ru } from "../i18n/ru";
+import Base from "../layouts/Base.astro";
+
+/**
+ * The page for addresses that do not exist: Vercel serves 404.html with status
+ * 404. One window tall, with the text in the middle of the frame (owner,
+ * 2026-12-18). There is no artboard for it.
+ */
+const t = ru.notFound;
+const meta = {
+  locale: ru.meta.locale,
+  title: t.metaTitle,
+  description: t.text,
+};
+---
+
+<Base meta={meta} canonical={false}>
+  <Header nav={false} />
+  <main>
+    <Grid as="section" rows={3} aria-labelledby="not-found-title">
+      <div class="screen flex min-h-svh flex-col items-center justify-center gap-16 text-center lg:gap-24">
+        <h1 id="not-found-title" class="type-h1-m lg:type-h1">
+          {t.title}
+        </h1>
+        <p class="max-w-text-max text-balance text-ink-body type-lead-fluid">
+          {t.text}
+        </p>
+        <Button href="/" arrow={false}>
+          {t.home}
+        </Button>
+      </div>
+    </Grid>
+  </main>
+</Base>
+
+<style>
+  @reference "../styles/global.css";
+
+  /* The frame: from the header line down to a frame margin above the bottom. */
+  .screen {
+    padding: calc(var(--frame-top) + --spacing(28)) var(--spacing-inset-m)
+      calc(var(--frame) + --spacing(28));
+  }
+</style>

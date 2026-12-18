@@ -1,6 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait-about.webp";
+import { profiles } from "../config";
 import { ru } from "../i18n/ru";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
@@ -8,7 +9,8 @@ import ContactPair from "./ContactPair.astro";
 /**
  * About (#about): the portrait and the text with the contact pair. From
  * 1024px the portrait takes the first column and the text the other two,
- * centred on each other; below, the portrait is on top.
+ * centred on each other; below, the portrait is on top. The text ends with the
+ * links to the profiles.
  *
  * The photo's box is 360px high at 390, 420 at 768, 360 at 1024, and 420 from
  * 1280. The portrait fits inside it, standing on its bottom edge.
@@ -31,7 +33,23 @@ const t = ru.about;
       <h2 id="about-title" class="type-h2-fluid">
         {t.title}
       </h2>
-      <p class="text-ink-body type-lead-fluid">{t.text}</p>
+      <p class="text-ink-body type-lead-fluid">
+        {t.text}{" "}
+        {t.profiles.map((part) =>
+          typeof part === "string" ? (
+            part
+          ) : (
+            <a
+              href={profiles[part.profile].url}
+              target="_blank"
+              rel="noopener"
+              class="text-ink underline decoration-1 underline-offset-4 hover:text-ink-muted"
+            >
+              {profiles[part.profile].name}
+            </a>
+          ),
+        )}
+      </p>
       <ContactPair />
     </div>
   </div>

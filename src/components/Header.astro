@@ -12,6 +12,12 @@ import Grid from "./Grid.astro";
  * so they work before the script loads and without it; the script keeps
  * aria-expanded, closes the menu on a link and covers older browsers.
  */
+interface Props {
+  /** Off on the 404 page: the links lead to the home page's sections. */
+  nav?: boolean;
+}
+
+const { nav = true } = Astro.props;
 const t = ru.header;
 const links = Object.entries(t.nav).map(([id, label]) => ({
   href: `#${id}`,
@@ -36,90 +42,96 @@ const iconButtonClass =
       <a href="/" class={logoClass}>
         {t.logo}
       </a>
-      <nav
-        aria-label={t.navLabel}
-        class="nav hidden items-center bg-surface type-nav lg:flex"
-      >
-        {links.map(({ href, label }) => (
-          <a
-            href={href}
-            class="inline-flex min-h-hit-min items-center text-ink underline underline-offset-6 hover:text-ink-muted"
+      {nav && (
+        <>
+          <nav
+            aria-label={t.navLabel}
+            class="nav hidden items-center bg-surface type-nav lg:flex"
           >
-            {label}
-          </a>
-        ))}
-      </nav>
-      <button
-        type="button"
-        class:list={[iconButtonClass, "lg:hidden"]}
-        aria-label={t.openMenu}
-        aria-haspopup="dialog"
-        aria-controls="menu"
-        aria-expanded="false"
-        commandfor="menu"
-        command="show-modal"
-        data-menu-open
-      >
-        <svg
-          aria-hidden="true"
-          width="26"
-          height="14"
-          viewBox="0 0 26 14"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <path d="M0 1h26M0 7h26M0 13h26"></path>
-        </svg>
-      </button>
+            {links.map(({ href, label }) => (
+              <a
+                href={href}
+                class="inline-flex min-h-hit-min items-center text-ink underline underline-offset-6 hover:text-ink-muted"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <button
+            type="button"
+            class:list={[iconButtonClass, "lg:hidden"]}
+            aria-label={t.openMenu}
+            aria-haspopup="dialog"
+            aria-controls="menu"
+            aria-expanded="false"
+            commandfor="menu"
+            command="show-modal"
+            data-menu-open
+          >
+            <svg
+              aria-hidden="true"
+              width="26"
+              height="14"
+              viewBox="0 0 26 14"
+              stroke="currentColor"
+              stroke-width="2"
+            >
+              <path d="M0 1h26M0 7h26M0 13h26"></path>
+            </svg>
+          </button>
+        </>
+      )}
     </div>
   </Grid>
 </header>
 
-<dialog
-  id="menu"
-  class="size-full max-h-none max-w-none bg-surface text-ink"
-  aria-label={t.menuLabel}
-  data-menu
->
-  <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
-    <a href="/" class={logoClass}>
-      {t.logo}
-    </a>
-    <button
-      type="button"
-      class={iconButtonClass}
-      aria-label={t.closeMenu}
-      autofocus
-      commandfor="menu"
-      command="close"
-      data-menu-close
-    >
-      <svg
-        aria-hidden="true"
-        width="24"
-        height="24"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-      >
-        <path d="M5 5 19 19"></path>
-        <path d="M19 5 5 19"></path>
-      </svg>
-    </button>
-  </div>
-  <nav aria-label={t.navLabel} class="menu-nav flex flex-col gap-8">
-    {links.map(({ href, label }) => (
-      <a
-        href={href}
-        class="flex min-h-56 items-center text-ink no-underline type-h1-m hover:text-ink-muted"
-      >
-        {label}
+{nav && (
+  <dialog
+    id="menu"
+    class="size-full max-h-none max-w-none bg-surface text-ink"
+    aria-label={t.menuLabel}
+    data-menu
+  >
+    <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
+      <a href="/" class={logoClass}>
+        {t.logo}
       </a>
-    ))}
-  </nav>
-</dialog>
+      <button
+        type="button"
+        class={iconButtonClass}
+        aria-label={t.closeMenu}
+        autofocus
+        commandfor="menu"
+        command="close"
+        data-menu-close
+      >
+        <svg
+          aria-hidden="true"
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        >
+          <path d="M5 5 19 19"></path>
+          <path d="M19 5 5 19"></path>
+        </svg>
+      </button>
+    </div>
+    <nav aria-label={t.navLabel} class="menu-nav flex flex-col gap-8">
+      {links.map(({ href, label }) => (
+        <a
+          href={href}
+          class="flex min-h-56 items-center text-ink no-underline type-h1-m hover:text-ink-muted"
+        >
+          {label}
+        </a>
+      ))}
+    </nav>
+  </dialog>
+)}
 
 <script>
   const menu = document.querySelector<HTMLDialogElement>("[data-menu]");

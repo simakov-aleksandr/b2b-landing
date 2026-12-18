@@ -172,3 +172,7 @@ vite.config.ts.timestamp-*
 /test-results/
 /playwright-report/
 /blob-report/
+
+/.agents/
+.claude/skills
+/skills-lock.json
