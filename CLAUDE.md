@@ -47,7 +47,17 @@ Rules:
 - Before reporting work as done, run `bun run check`; it must pass.
 - After changing the page or `tests/`, run `bun run test` yourself as well; it must pass. Chrome cannot start inside the sandbox, so `sandbox.excludedCommands` runs `bun run test *` outside it. Run it as a plain command, not chained with `&&` or `cd`, or it stays sandboxed.
 - When a hook fails, fix the cause. Never bypass hooks (`--no-verify`, `-n`, `HK=0`) and never edit `.git/hooks`.
-- Commit with Conventional Commits messages. Never push: the human pushes.
+- Commit with Conventional Commits messages.
+
+## Pushing and pull requests
+
+When the human asks to push or to open a pull request:
+
+1. Run `git fetch origin` and `git log --oneline HEAD..origin/main` to see what the branch lacks.
+2. Push the feature branch: `git push -u origin <branch>`. Never push to `main` and never force-push without the human's approval. Run it as a plain command, not chained or piped: `pre-push` starts Chrome, so the push must match `sandbox.excludedCommands` to run outside the sandbox.
+3. Open the pull request into `main` with `mcp__github__create_pull_request`. Never merge it: the human merges.
+
+Push later fixes to the same branch.
 
 ## Sandbox
 
@@ -57,7 +67,7 @@ The sandbox cannot write `.claude/settings.json`, so a commit fails while that f
 
 ## GitHub
 
-Use the GitHub MCP server (`mcp__github__*` tools) for anything on GitHub. `gh` is denied: inside the sandbox it fails TLS verification on macOS. The server is read-only. If its tools are missing, tell the human that the server is not set up (see `README.md`).
+Use the GitHub MCP server (`mcp__github__*` tools) for anything on GitHub. Do not use `gh`: inside the sandbox it fails TLS verification on macOS. The server can open pull requests. If its tools are missing, tell the human that the server is not set up (see `README.md`).
 
 ## Astro documentation
 
