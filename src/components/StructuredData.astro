@@ -7,8 +7,8 @@ import { ru } from "../i18n/ru";
 /**
  * The home page's structured data (JSON-LD, schema.org) for search engines:
  * the site, its author and the author's company, linked by @id. It states only
- * what the page shows, plus the author's profiles and the Latin spelling of the
- * name, which tell the author from namesakes.
+ * what the page shows, plus the Latin spelling of the author's name. The links
+ * to the profiles tell the author from namesakes.
  */
 const home = new URL("/", Astro.site).href;
 const image = await getImage({ src: portrait });
@@ -39,7 +39,7 @@ const data = {
       image: new URL(image.src, home).href,
       jobTitle: ru.person.jobTitle,
       worksFor: { "@id": id.organization },
-      sameAs: Object.values(profiles),
+      sameAs: Object.values(profiles).map(({ url }) => url),
     },
     {
       "@type": "Organization",

@@ -14,10 +14,19 @@ export const contacts = {
   email: "aleksandr@simakov.dev",
 } as const;
 
-/** The owner's profiles on other sites, for the structured data. */
+/**
+ * The owner's profiles on other sites, in the About section, the footer and the
+ * structured data.
+ */
 export const profiles = {
-  linkedin: "https://www.linkedin.com/in/simakov-aleksandr/",
-  github: "https://github.com/simakov-aleksandr",
+  linkedin: {
+    name: "LinkedIn",
+    url: "https://www.linkedin.com/in/simakov-aleksandr/",
+  },
+  github: {
+    name: "GitHub",
+    url: "https://github.com/simakov-aleksandr",
+  },
 } as const;
 
 /**
