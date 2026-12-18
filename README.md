@@ -7,31 +7,38 @@ Source of [simakov.dev](https://simakov.dev), Aleksandr Simakov's personal site.
 You need [mise](https://mise.jdx.dev). It installs every other tool at the version pinned in `mise.toml`.
 
 ```sh
-mise install            # node, bun, hk, betterleaks
+mise install            # node, bun, hk, betterleaks, typos
 bun install             # project dependencies
 mise x -- hk install --mise   # git hooks, run through mise
 ```
 
 ## Commands
 
-| Command           | What it does                                                                       |
-| ----------------- | ---------------------------------------------------------------------------------- |
-| `bun run dev`     | Dev server at `localhost:4321`                                                     |
-| `bun run build`   | Production build to `dist/`                                                        |
-| `bun run preview` | Serve the build locally                                                            |
-| `bun run check`   | Every check, read-only: the `pre-push` set without the scenario tests (`hk check`) |
-| `bun run fix`     | Apply formatter and linter fixes (`hk fix`)                                        |
-| `bun run test`    | Scenario tests: Playwright on the production build, in Google Chrome               |
+| Command           | What it does                                                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------- |
+| `bun run dev`     | Dev server at `localhost:4321`                                                                        |
+| `bun run build`   | Production build to `dist/`                                                                           |
+| `bun run preview` | Serve the build locally                                                                               |
+| `bun run check`   | Every check on all files, read-only: the `pre-push` set without the scenario tests (`hk check --all`) |
+| `bun run fix`     | Apply formatter and linter fixes (`hk fix`)                                                           |
+| `bun run test`    | Scenario tests: Playwright on the production build, in Google Chrome                                  |
 
 ## Checks
 
 [hk](https://hk.jdx.dev) runs the checks as git hooks. The configuration is `hk.pkl`.
 
-| Hook         | Files            | Steps                                                                                                                  |
-| ------------ | ---------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `pre-commit` | staged           | oxfmt and `oxlint --fix` (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on staged lines |
-| `commit-msg` | commit message   | commitlint, [Conventional Commits](https://www.conventionalcommits.org)                                                |
-| `pre-push`   | the pushed range | oxfmt, oxlint, stylelint, `astro check`, knip, `astro build`, the scenario tests, betterleaks on every pushed commit   |
+| Hook         | Files            | Steps                                                                                                                       |
+| ------------ | ---------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pre-commit` | staged           | oxfmt, oxlint, stylelint, typos, `astro check` when a typed file is staged, betterleaks on staged lines                     |
+| `commit-msg` | commit message   | commitlint, [Conventional Commits](https://www.conventionalcommits.org)                                                     |
+| `pre-push`   | the pushed range | oxfmt, oxlint, stylelint, typos, `astro check`, knip, `astro build`, the scenario tests, betterleaks on every pushed commit |
+
+The hooks only report. `bun run fix` applies the formatter and linter fixes; typos are corrected by hand.
+
+GitHub Actions (`.github/workflows/check.yml`) runs the checks on every pull request and on pushes to `main`, in two jobs:
+
+- `check`: `bun run check`, betterleaks on the whole history and commitlint on the pull request's commits.
+- `e2e`: the scenario tests, in the runner's Google Chrome.
 
 The tools and their configuration:
 
@@ -41,6 +48,7 @@ The tools and their configuration:
 | [oxlint](https://oxc.rs/docs/guide/usage/linter)                                  | Linting                                             | `.oxlintrc.json`                 |
 | [knip](https://knip.dev)                                                          | Unused files and dependencies                       | `knip.json`                      |
 | [betterleaks](https://github.com/betterleaks/betterleaks)                         | Secret scanning                                     | defaults                         |
+| [typos](https://github.com/crate-ci/typos)                                        | Spelling                                            | defaults                         |
 | [commitlint](https://commitlint.js.org)                                           | Commit messages                                     | `commitlint.config.js`           |
 | [`astro check`](https://docs.astro.build/en/reference/cli-reference/#astro-check) | Types in `.astro` and TS files, `strictest` preset  | `tsconfig.json`                  |
 | [Playwright](https://playwright.dev)                                              | Scenario tests in `tests/`, at 1440×900 and 390×844 | `playwright.config.ts`           |

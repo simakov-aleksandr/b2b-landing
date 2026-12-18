@@ -4,19 +4,19 @@ Aleksandr Simakov's personal site: a static Astro 7 site. The repository is publ
 
 ## Toolchain
 
-- `mise.toml` pins every tool: node, bun, hk, betterleaks. Do not install other versions globally.
+- `mise.toml` pins every tool: node, bun, hk, betterleaks, typos. Do not install other versions globally.
 - TypeScript stays on 6: `astro check` does not support TypeScript 7 yet. Do not upgrade it.
 - Package manager: bun. Use `bun install`, `bun add`, `bun run`. Never use npm, pnpm or yarn, and never create another lockfile.
 
 ## Commands
 
-| Command         | What it does                                                                       |
-| --------------- | ---------------------------------------------------------------------------------- |
-| `bun run dev`   | Dev server at `localhost:4321`                                                     |
-| `bun run build` | Production build to `dist/`                                                        |
-| `bun run check` | `hk check`: every check, read-only (the `pre-push` set without the scenario tests) |
-| `bun run fix`   | `hk fix`: apply formatter and linter fixes                                         |
-| `bun run test`  | Playwright scenario tests in `tests/`, in Google Chrome                            |
+| Command         | What it does                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `bun run dev`   | Dev server at `localhost:4321`                                                                        |
+| `bun run build` | Production build to `dist/`                                                                           |
+| `bun run check` | `hk check --all`: every check on all files, read-only (the `pre-push` set without the scenario tests) |
+| `bun run fix`   | `hk fix`: apply formatter and linter fixes                                                            |
+| `bun run test`  | Playwright scenario tests in `tests/`, in Google Chrome                                               |
 
 When starting the dev server, use background mode:
 
@@ -38,9 +38,11 @@ Manage the background server with `bun run astro dev stop`, `bun run astro dev s
 
 hk (`hk.pkl`) runs the checks as git hooks:
 
-- `pre-commit`, on staged files: oxfmt, `oxlint --fix` and `stylelint --fix` on CSS and `.astro` files (fixes are re-staged), `astro check` when a typed file is staged, betterleaks on the staged lines.
+- `pre-commit`, on staged files: oxfmt, oxlint, stylelint on CSS and `.astro` files, typos, `astro check` when a typed file is staged, betterleaks on the staged lines. It only reports: run `bun run fix` and stage the result.
 - `commit-msg`: commitlint, Conventional Commits.
-- `pre-push`, on the pushed range: oxfmt, oxlint, stylelint, `astro check`, knip, `astro build`, the Playwright scenario tests, betterleaks on every pushed commit.
+- `pre-push`, on the pushed range: oxfmt, oxlint, stylelint, typos, `astro check`, knip, `astro build`, the Playwright scenario tests, betterleaks on every pushed commit.
+
+CI (`.github/workflows/check.yml`) runs on every pull request and on pushes to `main`: the `check` job runs `bun run check`, betterleaks on the whole history and commitlint on the pull request's commits; the `e2e` job runs `bun run test`.
 
 Rules:
 

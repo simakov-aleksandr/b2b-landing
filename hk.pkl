@@ -45,11 +45,23 @@ local e2e = new Step {
   depends = List("build")
 }
 
-// Fast steps on the selected files; safe on every commit.
-local fast = new Mapping<String, Step> {
+// Spelling. Only reports: a guessed correction can be wrong, so there is no fix.
+// --force-exclude: typos applies its own excludes to the files hk passes too.
+local typos = new Step {
+  check = "typos --force-exclude {{files}}"
+}
+
+// The steps that can fix what they find: `hk fix` runs exactly these.
+local fixable = new Mapping<String, Step> {
   ["oxfmt"] = oxfmt
   ["ox_lint"] = Builtins.ox_lint
   ["stylelint"] = stylelint
+}
+
+// Fast steps on the selected files; safe on every commit.
+local fast = new Mapping<String, Step> {
+  ...fixable
+  ["typos"] = typos
 }
 
 // The full set for pre-push and `hk check`. knip and the build are project-wide
@@ -62,8 +74,10 @@ local full = new Mapping<String, Step> {
 }
 
 hooks {
+  // Only reports, never edits files: `bun run fix` applies the fixes.
   ["pre-commit"] {
-    fix = true
+    fix = false
+    // Check what is being committed, not the unstaged edits next to it.
     stash = "git"
     steps {
       ...fast
@@ -88,7 +102,7 @@ hooks {
       ["betterleaks"] = (Builtins.betterleaks) { scan = "commits" }
     }
   }
-  // `hk check` / `bun run check`: the pre-push set, read-only, without e2e:
+  // `bun run check` (`hk check --all`), also run by CI: the pre-push set, read-only, without e2e:
   // Chrome cannot start in the agent sandbox, so `bun run test` runs the
   // scenario tests on their own, outside it (CLAUDE.md).
   ["check"] {
@@ -100,6 +114,6 @@ hooks {
   // `hk fix` / `bun run fix`: apply formatter and linter fixes.
   ["fix"] {
     fix = true
-    steps = fast
+    steps = fixable
   }
 }
