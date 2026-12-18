@@ -7,8 +7,8 @@ import Base from "../layouts/Base.astro";
 
 /**
  * The page for addresses that do not exist: Vercel serves 404.html with status
- * 404. One window tall, with the text at the bottom of the frame where the
- * first screen has it. There is no artboard for it (owner, 2026-12-17).
+ * 404. One window tall, with the text in the middle of the frame (owner,
+ * 2026-12-18). There is no artboard for it.
  */
 const t = ru.notFound;
 const meta = {
@@ -22,16 +22,16 @@ const meta = {
   <Header nav={false} />
   <main>
     <Grid as="section" rows={3} aria-labelledby="not-found-title">
-      <div class="screen flex min-h-svh flex-col justify-end gap-16 lg:gap-24">
+      <div class="screen flex min-h-svh flex-col items-center justify-center gap-16 text-center lg:gap-24">
         <h1 id="not-found-title" class="type-h1-m lg:type-h1">
           {t.title}
         </h1>
-        <p class="max-w-text-max text-ink-body type-lead-fluid">{t.text}</p>
-        <div class="flex flex-col md:items-start">
-          <Button href="/" arrow={false}>
-            {t.home}
-          </Button>
-        </div>
+        <p class="max-w-text-max text-balance text-ink-body type-lead-fluid">
+          {t.text}
+        </p>
+        <Button href="/" arrow={false}>
+          {t.home}
+        </Button>
       </div>
     </Grid>
   </main>
@@ -40,17 +40,9 @@ const meta = {
 <style>
   @reference "../styles/global.css";
 
-  /* The text stands where the first screen's does (FirstScreen). */
+  /* The frame: from the header line down to a frame margin above the bottom. */
   .screen {
-    padding: calc(var(--frame-top) + --spacing(28))
-      max(var(--spacing-inset-m), (100% - var(--container-text-column)) / 2)
-      calc(var(--frame) + 1px + var(--spacing-inset-m));
-  }
-
-  @media (width >= 1024px) {
-    .screen {
-      padding-inline: calc(var(--frame) + --spacing(28));
-      padding-bottom: calc(var(--frame) + --spacing(20));
-    }
+    padding: calc(var(--frame-top) + --spacing(28)) var(--spacing-inset-m)
+      calc(var(--frame) + --spacing(28));
   }
 </style>
