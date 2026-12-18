@@ -26,6 +26,7 @@
         "*.githubusercontent.com"
       ]
     },
+    "excludedCommands": ["git push *", "bun run test", "bun run test *"],
     "filesystem": {
       "allowWrite": [
         "~/.local/state/hk",

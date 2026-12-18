@@ -8,7 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "check": "mise x -- hk check",
+    "check": "mise x -- hk check --all",
     "fix": "mise x -- hk fix",
     "knip": "knip",
     "test": "playwright test"

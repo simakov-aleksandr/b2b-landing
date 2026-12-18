@@ -5,6 +5,7 @@ bun = "1.4.4"
 # Keep in step with the Pkl package version in hk.pkl.
 hk = "2.14.0"
 betterleaks = "1.10.1"
+typos = "1.53.0"
 
 [env]
 # The git hooks run hk through `mise x`, and the checks' tools (oxfmt, oxlint,
