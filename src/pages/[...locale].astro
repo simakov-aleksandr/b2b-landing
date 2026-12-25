@@ -10,11 +10,20 @@ import Prices from "../components/Prices.astro";
 import Story from "../components/Story.astro";
 import StructuredData from "../components/StructuredData.astro";
 import WhatIDontDo from "../components/WhatIDontDo.astro";
-import { ru } from "../i18n/ru";
+import { defaultLocale, getCopy, locales } from "../i18n";
 import Base from "../layouts/Base.astro";
+
+/** The home page in every language: `/`, `/en/`, `/hu/`. */
+export function getStaticPaths() {
+  return locales.map((locale) => ({
+    params: { locale: locale === defaultLocale ? undefined : locale },
+  }));
+}
+
+const { meta } = getCopy(Astro.currentLocale);
 ---
 
-<Base meta={ru.meta}>
+<Base meta={meta}>
   <StructuredData slot="head" />
   <Header />
   <main>

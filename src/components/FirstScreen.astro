@@ -1,7 +1,7 @@
 ---
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait.webp";
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import ContactPair from "./ContactPair.astro";
 import Grid from "./Grid.astro";
 
@@ -36,20 +36,20 @@ import Grid from "./Grid.astro";
  * The desktop artboards fade 26% of the photo's height; the owner asked for
  * it to rise no higher than the text's last line (2026-12-14).
  */
-const t = ru.firstScreen;
+const { firstScreen: t, nameDisplay } = getCopy(Astro.currentLocale);
 ---
 
 <Grid as="section" rows={3} aria-labelledby="first-screen-title">
   <div
     class="screen"
-    style={`--portrait-ratio: ${portrait.width / portrait.height}`}
+    style={`--portrait-ratio: ${portrait.width / portrait.height}; --name-letters: ${nameDisplay.ratio}`}
   >
     <div class="stage">
       <div
         class="name absolute text-center whitespace-nowrap text-surface-gray type-name-display"
         aria-hidden="true"
       >
-        <span class="block type-name-display">{ru.nameDisplay}</span>
+        <span class="block type-name-display">{nameDisplay.text}</span>
       </div>
       <div class="photo">
         <Image
@@ -166,11 +166,11 @@ const t = ru.firstScreen;
 
   /*
    * As wide as the header's text, the letters 28px under the header line (the
-   * slot starts a cross-size under it). «СИМАКОВ» is 4.9 times as wide as its
-   * size, so 4.9 fills the width.
+   * slot starts a cross-size under it). --name-letters is how many times as
+   * wide as its size the name is, so it fills the width.
    */
   .name {
-    --name-ratio: 4.9;
+    --name-ratio: var(--name-letters);
 
     top: calc(var(--spacing-inset-m) - var(--spacing-cross-size));
     right: var(--inset);
@@ -256,10 +256,11 @@ const t = ru.firstScreen;
 
     /*
      * Across the frame, 4px under the middle of row 1, as the artboards draw
-     * it; they leave a margin, so the width is 5.075 times the size.
+     * it; they leave a margin, so the width is 5.075 times the size
+     * for the 4.9 of «СИМАКОВ».
      */
     .name {
-      --name-ratio: 5.075;
+      --name-ratio: calc(var(--name-letters) * 5.075 / 4.9);
 
       top: calc(
         var(--frame-top) + (100% - var(--frame-top) - var(--frame) - 1px) / 6 +

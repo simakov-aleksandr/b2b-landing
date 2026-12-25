@@ -2,7 +2,7 @@
 import { Image } from "astro:assets";
 import portrait from "../assets/portrait-about.webp";
 import { profiles } from "../config";
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
 
@@ -15,7 +15,7 @@ import ContactPair from "./ContactPair.astro";
  * The photo's box is 360px high at 390, 420 at 768, 360 at 1024, and 420 from
  * 1280. The portrait fits inside it, standing on its bottom edge.
  */
-const t = ru.about;
+const t = getCopy(Astro.currentLocale).about;
 ---
 
 <AfterSceneSection id="about" aria-labelledby="about-title">
