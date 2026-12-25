@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 
 /**
  * An amount in Inter Tight 800 with the note «без НДС» after it, on its
@@ -21,7 +21,11 @@ interface Props {
   class?: string;
 }
 
-const { size = "md", note = ru.price.note, class: className } = Astro.props;
+const {
+  size = "md",
+  note = getCopy(Astro.currentLocale).price.note,
+  class: className,
+} = Astro.props;
 ---
 
 <span

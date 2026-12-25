@@ -11,6 +11,11 @@ const fontsource = fontProviders.npm({ remote: false });
 export default defineConfig({
   // The production address: canonical and Open Graph URLs are built on it.
   site: "https://simakov.dev",
+  // Russian at /, the others at /en/ and /hu/; src/i18n/index.ts has the same list.
+  i18n: {
+    locales: ["ru", "en", "hu"],
+    defaultLocale: "ru",
+  },
   env: {
     schema: {
       // Set by Vercel on its builds and unset elsewhere. Only production
@@ -31,7 +36,7 @@ export default defineConfig({
       cssVariable: "--font-inter-tight",
       weights: [800, 900],
       styles: ["normal"],
-      subsets: ["cyrillic", "latin"],
+      subsets: ["cyrillic", "latin", "latin-ext"],
       fallbacks: ["Inter", "system-ui", "sans-serif"],
     },
     {
@@ -41,7 +46,7 @@ export default defineConfig({
       cssVariable: "--font-inter",
       weights: [400, 500, 600],
       styles: ["normal"],
-      subsets: ["cyrillic", "latin"],
+      subsets: ["cyrillic", "latin", "latin-ext"],
       fallbacks: ["system-ui", "sans-serif"],
     },
   ],

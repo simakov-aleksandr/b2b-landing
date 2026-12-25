@@ -1,6 +1,6 @@
 ---
-import { company, contacts, profiles } from "../config";
-import { ru } from "../i18n/ru";
+import { company, contactHref, contacts, profiles } from "../config";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import Arrow from "./Arrow.astro";
 import Eyebrow from "./Eyebrow.astro";
@@ -11,7 +11,7 @@ import Eyebrow from "./Eyebrow.astro";
  * tablets and one on mobile; under them the name display in dark-name, from
  * frame line to frame line.
  */
-const t = ru.footer;
+const { footer: t, nameDisplay } = getCopy(Astro.currentLocale);
 
 const { postalCode, city, street } = company.address;
 const address = `${postalCode} ${city}, ${street}`;
@@ -39,7 +39,7 @@ const linkClass =
           </a>
         </li>
         <li>
-          <a href={`mailto:${contacts.email}`} class={linkClass}>
+          <a href={contactHref.email} class={linkClass}>
             {contacts.email}
           </a>
         </li>
@@ -87,9 +87,10 @@ const linkClass =
   </div>
   <div
     class="name text-center whitespace-nowrap text-dark-name type-name-display"
+    style={`--name-letters: ${nameDisplay.ratio}`}
     aria-hidden="true"
   >
-    <span class="block type-name-display">{ru.nameDisplay}</span>
+    <span class="block type-name-display">{nameDisplay.text}</span>
   </div>
 </AfterSceneSection>
 
@@ -97,13 +98,14 @@ const linkClass =
   @reference "../styles/global.css";
 
   /*
-   * From frame line to frame line. «СИМАКОВ» is 4.9 times as wide as its size
-   * (mobile), and the wider artboards leave a margin, 5.075 times; it is never
+   * From frame line to frame line. --name-letters is how many times as wide as
+   * its size the name is (mobile), 4.9 for «СИМАКОВ»; the wider artboards leave
+   * a margin, 5.075 for it; it is never
    * larger than name-display. The span carries the text style too, so its
    * letter-spacing follows its own size.
    */
   .name {
-    --name-ratio: 4.9;
+    --name-ratio: var(--name-letters);
 
     margin: --spacing(48) calc(var(--frame) - var(--pad-r)) 0
       calc(var(--frame) - var(--pad-l));
@@ -116,7 +118,7 @@ const linkClass =
 
   @media (width >= 768px) {
     .name {
-      --name-ratio: 5.075;
+      --name-ratio: calc(var(--name-letters) * 5.075 / 4.9);
     }
   }
 

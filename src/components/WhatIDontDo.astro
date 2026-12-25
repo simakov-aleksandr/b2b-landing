@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import StrikeList from "./StrikeList.astro";
 
@@ -8,7 +8,7 @@ import StrikeList from "./StrikeList.astro";
  * place where line-cross is a text colour.
  * h2-sm: 28px at 390, 32px at 768, 28px at 1024, 36px at 1280, 40px at 1440.
  */
-const t = ru.notDoing;
+const t = getCopy(Astro.currentLocale).notDoing;
 ---
 
 <AfterSceneSection aria-labelledby="not-doing-title">

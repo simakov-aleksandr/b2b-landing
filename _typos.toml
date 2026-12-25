@@ -1,0 +1,3 @@
+# Hungarian copy: typos knows only English.
+[files]
+extend-exclude = ["src/i18n/hu.ts"]

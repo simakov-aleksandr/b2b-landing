@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import ChipChain from "./ChipChain.astro";
 import Eyebrow from "./Eyebrow.astro";
 import Grid from "./Grid.astro";
@@ -25,7 +25,7 @@ import Stage from "./Stage.astro";
  * nearest style: the examples' bold line is a label (16 and 18 drawn), the
  * comparison's heading fact-m → fact like Fact (24 → 30 drawn).
  */
-const t = ru.story;
+const t = getCopy(Astro.currentLocale).story;
 const { manual, assistant, services, automation } = t;
 const { compare } = automation;
 ---

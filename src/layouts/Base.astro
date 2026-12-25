@@ -2,6 +2,7 @@
 import { Font } from "astro:assets";
 import { VERCEL_ENV } from "astro:env/server";
 import Analytics from "../components/Analytics.astro";
+import { homePath, locales, type Locale } from "../i18n";
 import "../styles/global.css";
 
 interface Props {
@@ -11,7 +12,10 @@ interface Props {
     title: string;
     description: string;
   };
-  /** Off for the 404 page: it stands for no address of its own. */
+  /**
+   * Off for the 404 page: it stands for no address of its own, so it has no
+   * canonical address and no versions in other languages.
+   */
   canonical?: boolean;
 }
 
@@ -19,10 +23,19 @@ const { meta, canonical: hasCanonical = true } = Astro.props;
 const { locale, title, description } = meta;
 const lang = locale.split("_")[0];
 
+/*
+ * The faces the first screen draws first: headings and body text, in the
+ * letters of the page's language. Hungarian ő and ű are in latin-ext.
+ */
+const subsets = { ru: ["cyrillic"], hu: ["latin", "latin-ext"] }[
+  lang ?? ""
+] ?? ["latin"];
+
 // The production address, in dev and preview too: canonical and og:url point there.
 const site = Astro.site;
 if (!site) throw new Error("Set `site` in astro.config.mjs.");
 const canonical = new URL(Astro.url.pathname, site).href;
+const homeUrl = (to: Locale) => new URL(homePath(to), site).href;
 
 /*
  * The browser's toolbar takes the color of the header: the surface token in
@@ -45,7 +58,16 @@ const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    {hasCanonical && <link rel="canonical" href={canonical} />}
+    {hasCanonical && (
+      <>
+        <link rel="canonical" href={canonical} />
+        {locales.map((to) => (
+          <link rel="alternate" hreflang={to} href={homeUrl(to)} />
+        ))}
+        {/* Readers of any other language get English. */}
+        <link rel="alternate" hreflang="x-default" href={homeUrl("en")} />
+      </>
+    )}
     <meta name="theme-color" content={themeColor} />
     {/* No og:image yet: the social preview image is out of scope (spec). */}
     <meta property="og:type" content="website" />
@@ -55,14 +77,13 @@ const liveSite = import.meta.env.PROD && VERCEL_ENV === "production";
     <meta property="og:description" content={description} />
     <meta property="og:locale" content={locale} />
     <link rel="icon" href="/favicon.ico" />
-    <!-- Preload only the faces the first screen draws first: Cyrillic headings and body text. -->
     <Font
       cssVariable="--font-inter-tight"
-      preload={[{ weight: 800, subset: "cyrillic" }]}
+      preload={subsets.map((subset) => ({ weight: 800, subset }))}
     />
     <Font
       cssVariable="--font-inter"
-      preload={[{ weight: 400, subset: "cyrillic" }]}
+      preload={subsets.map((subset) => ({ weight: 400, subset }))}
     />
     <slot name="head" />
   </head>

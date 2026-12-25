@@ -1,10 +1,12 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy, homePath, toLocale, type Locale } from "../i18n";
 import Grid from "./Grid.astro";
+import LanguageSwitch from "./LanguageSwitch.astro";
 
 /**
  * The header above the frame, pinned to the top of the window: the logo and
- * the anchor nav from 1024px, the logo and the menu button below. It is a strip
+ * the anchor nav with the language switch from 1024px, the logo and the menu
+ * button below, the switch then being in the menu. It is a strip
  * of the grid with a line and crosses along its bottom edge, so on the first
  * screen it draws the frame's top line, and further down it keeps the grid.
  * The mobile menu is a native modal <dialog>: Esc closes it, and so does a tap
@@ -15,10 +17,13 @@ import Grid from "./Grid.astro";
 interface Props {
   /** Off on the 404 page: the links lead to the home page's sections. */
   nav?: boolean;
+  /** The page's own language by default; the 404 page has no address to tell it. */
+  locale?: Locale;
 }
 
-const { nav = true } = Astro.props;
-const t = ru.header;
+const { nav = true, locale = toLocale(Astro.currentLocale) } = Astro.props;
+const t = getCopy(locale).header;
+const home = homePath(locale);
 const links = Object.entries(t.nav).map(([id, label]) => ({
   href: `#${id}`,
   label,
@@ -39,7 +44,7 @@ const iconButtonClass =
 <header class="fixed inset-x-0 top-0 z-10 h-[calc(var(--spacing-header-h-m)+1px)] overflow-clip lg:h-[calc(var(--spacing-header-h)+1px)]">
   <Grid as="div" topLine={false} bottomLine pageRows={false} class="h-full">
     <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
-      <a href="/" class={logoClass}>
+      <a href={home} class={logoClass}>
         {t.logo}
       </a>
       {nav && (
@@ -57,6 +62,9 @@ const iconButtonClass =
               </a>
             ))}
           </nav>
+          <div class="hidden lg:block">
+            <LanguageSwitch locale={locale} label={t.languageLabel} />
+          </div>
           <button
             type="button"
             class:list={[iconButtonClass, "lg:hidden"]}
@@ -93,7 +101,7 @@ const iconButtonClass =
     data-menu
   >
     <div class="bar flex h-header-h-m items-center justify-between gap-24 lg:mx-frame-x lg:h-header-h">
-      <a href="/" class={logoClass}>
+      <a href={home} class={logoClass}>
         {t.logo}
       </a>
       <button
@@ -130,6 +138,9 @@ const iconButtonClass =
         </a>
       ))}
     </nav>
+    <div class="menu-languages">
+      <LanguageSwitch locale={locale} label={t.languageLabel} />
+    </div>
   </dialog>
 )}
 
@@ -184,7 +195,8 @@ const iconButtonClass =
     padding: 0 calc(var(--inset) - --spacing(4)) 0 var(--inset);
   }
 
-  .menu-nav {
+  .menu-nav,
+  .menu-languages {
     padding: var(--spacing-inset-m)
       max(var(--spacing-inset-m), (100% - var(--container-text-column)) / 2);
   }
@@ -192,15 +204,6 @@ const iconButtonClass =
   @media (width >= 1024px) {
     .bar {
       padding: 0 --spacing(24);
-    }
-
-    /*
-     * Keeps the place of the EN switch, left out until English copy exists
-     * (spec decision 7), so the nav stays where the Main artboard has it.
-     */
-    .bar::after {
-      width: var(--spacing-hit-min);
-      content: "";
     }
 
     /* 32px at 1024, 40px from 1280 (canvas note on intermediate widths). */

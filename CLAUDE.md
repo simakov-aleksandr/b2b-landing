@@ -34,6 +34,13 @@ Manage the background server with `bun run astro dev stop`, `bun run astro dev s
 - Set each property of an element in one place. Rules in `<style>` always beat utilities, which sit in a cascade layer. The one exception: `<style>` may refine the font size of a `type-*` class.
 - The `class` prop of a component only places it from outside: margins, size, position in the parent's grid. What is inside changes through props.
 
+## Languages
+
+- Russian is at `/`, English at `/en/`, Hungarian at `/hu/`. The 404 page is always in English.
+- Copy lives in `src/i18n/ru.ts`, `en.ts` and `hu.ts`, never in markup. A change of facts or prices goes into all three. `Copy` (`copy.ts`) makes a missing text a type error.
+- Components read it with `getCopy(Astro.currentLocale)`.
+- Hungarian uses the formal register (Ön).
+
 ## Checks and git
 
 hk (`hk.pkl`) runs the checks as git hooks:

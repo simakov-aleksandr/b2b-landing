@@ -55,12 +55,16 @@ The small plus mark drawn where two grid lines meet.
 _Avoid_: Plus, marker
 
 **Name display**:
-The large decorative surname «СИМАКОВ» in the first screen and the footer; decoration only.
+The large decorative surname, «СИМАКОВ» or «SIMAKOV», in the first screen and the footer; decoration only.
 _Avoid_: Wordmark, logo
 
 **Contact pair**:
-The primary button (write in Telegram) and the secondary button (book a call), always shown together with a caption below.
+The primary and the secondary contact button, always shown together with a caption below: write in Telegram and book a call in Russian, book a call and write an email in English and Hungarian.
 _Avoid_: CTA, button group
+
+**Language switch**:
+The links RU, EN and HU to the same page in another language: in the header on desktop, in the menu on mobile.
+_Avoid_: Locale picker, language selector
 
 ## Scene
 

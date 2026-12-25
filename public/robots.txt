@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+
+# AI search and assistants: they read the page to answer and link to it.
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+Allow: /
+
+# AI training. To opt out, change this group's rule to "Disallow: /":
+# the groups above keep the site in search and in assistants' answers.
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: meta-externalagent
+User-agent: CCBot
+Allow: /
+
+Sitemap: https://simakov.dev/sitemap.xml

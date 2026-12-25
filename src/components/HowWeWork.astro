@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 
 /**
@@ -7,7 +7,7 @@ import AfterSceneSection from "./AfterSceneSection.astro";
  * stand one under another on mobile, two by two on tablets and up to 1279px,
  * and in one row from 1280px (canvas note on intermediate widths).
  */
-const t = ru.how;
+const t = getCopy(Astro.currentLocale).how;
 ---
 
 <AfterSceneSection id="how" space="how" aria-labelledby="how-title">

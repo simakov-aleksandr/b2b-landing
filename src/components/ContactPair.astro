@@ -1,12 +1,13 @@
 ---
-import { contacts } from "../config";
-import { ru } from "../i18n/ru";
+import { contactHref } from "../config";
+import { getCopy } from "../i18n";
 import Button from "./Button.astro";
 
 /**
- * The contact pair: write in Telegram, then book a call, always together and
- * in this order, with the caption below. Side by side from 768px; below,
- * the buttons stack and take the full width.
+ * The contact pair: a primary and a secondary button, always together, with the
+ * caption below. The copy names their links: write in Telegram and book a call
+ * in Russian, book a call and write an email in the other languages. Side by
+ * side from 768px; below, the buttons stack and take the full width.
  */
 interface Props {
   tone?: "light" | "dark";
@@ -21,7 +22,7 @@ interface Props {
 }
 
 const { tone = "light", column = false, class: className } = Astro.props;
-const t = ru.contactPair;
+const t = getCopy(Astro.currentLocale).contactPair;
 ---
 
 <div
@@ -37,12 +38,16 @@ const t = ru.contactPair;
       column && "lg:flex-col",
     ]}
   >
-    <Button href={contacts.telegram} tone={tone}>
-      {t.telegram}
-    </Button>
-    <Button href={contacts.booking} variant="secondary" tone={tone}>
-      {t.booking}
-    </Button>
+    {t.buttons.map(({ to, label }, i) => (
+      <Button
+        href={contactHref[to]}
+        variant={i === 0 ? "primary" : "secondary"}
+        tone={tone}
+        arrow={to !== "email"}
+      >
+        {label}
+      </Button>
+    ))}
   </div>
   <p
     class:list={[

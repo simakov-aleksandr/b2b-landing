@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import ContactPair from "./ContactPair.astro";
 
@@ -10,7 +10,7 @@ import ContactPair from "./ContactPair.astro";
  * From 1024px the heading takes two columns and the pair the third, its
  * buttons stacked; below, the pair goes under the heading.
  */
-const t = ru.banner;
+const t = getCopy(Astro.currentLocale).banner;
 ---
 
 <AfterSceneSection space="banner" aria-labelledby="banner-title">
