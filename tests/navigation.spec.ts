@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { getCopy, homePath, locales, type Locale } from "../src/i18n";
 import { ru } from "../src/i18n/ru";
 import { isDesktop } from "./viewport";
 
@@ -7,10 +8,12 @@ import { isDesktop } from "./viewport";
  * top stands at the header's bottom edge (73px on desktop, 56px below
  * 1024px), or as close as the page lets it, at the very end of the page.
  */
-const sections = Object.entries(ru.header.nav).map(([id, label]) => ({
-  id,
-  label,
-}));
+const sectionsOf = (locale: Locale) =>
+  Object.entries(getCopy(locale).header.nav).map(([id, label]) => ({
+    id,
+    label,
+  }));
+const sections = sectionsOf("ru");
 
 const HEADER_H = { desktop: 73, mobile: 56 } as const;
 
@@ -19,8 +22,13 @@ const HEADER_H = { desktop: 73, mobile: 56 } as const;
  * the header's bottom edge, or below it when the page ends first. Polled, so
  * the smooth scroll has time to start and finish.
  */
-async function expectUnderHeader(page: Page, id: string, headerH: number) {
-  await expect(page).toHaveURL(`/#${id}`);
+async function expectUnderHeader(
+  page: Page,
+  id: string,
+  headerH: number,
+  home = "/",
+) {
+  await expect(page).toHaveURL(`${home}#${id}`);
   await expect
     .poll(
       () =>
@@ -48,12 +56,19 @@ async function expectUnderHeader(page: Page, id: string, headerH: number) {
 test.describe("desktop header", () => {
   test.skip(({ viewport }) => !isDesktop(viewport), "desktop only");
 
-  for (const { id, label } of sections) {
-    test(`«${label}» scrolls to #${id} below the header`, async ({ page }) => {
-      await page.goto("/");
-      await page.getByRole("banner").getByRole("link", { name: label }).click();
-      await expectUnderHeader(page, id, HEADER_H.desktop);
-    });
+  for (const locale of locales) {
+    for (const { id, label } of sectionsOf(locale)) {
+      test(`${locale}: «${label}» scrolls to #${id} below the header`, async ({
+        page,
+      }) => {
+        await page.goto(homePath(locale));
+        await page
+          .getByRole("banner")
+          .getByRole("link", { name: label, exact: true })
+          .click();
+        await expectUnderHeader(page, id, HEADER_H.desktop, homePath(locale));
+      });
+    }
   }
 });
 
@@ -88,8 +103,8 @@ test.describe("mobile menu", () => {
       menu(page).getByRole("button", { name: ru.header.closeMenu }),
     ).toBeFocused();
 
-    // The menu holds the logo, the close button and five links: two rounds.
-    for (let i = 0; i < 14; i++) {
+    // The logo, the close button, five links and three languages: two rounds.
+    for (let i = 0; i < 20; i++) {
       await page.keyboard.press("Tab");
       const escaped = await page.evaluate(() => {
         const focused = document.activeElement;
@@ -111,16 +126,22 @@ test.describe("mobile menu", () => {
     await expect(openButton(page)).toBeFocused();
   });
 
-  for (const { id, label } of sections) {
-    test(`a tap on «${label}» closes the menu and scrolls to #${id}`, async ({
-      page,
-    }) => {
-      await openButton(page).tap();
-      await menu(page).getByRole("link", { name: label }).tap();
+  for (const locale of locales) {
+    const { openMenu, menuLabel } = getCopy(locale).header;
+    for (const { id, label } of sectionsOf(locale)) {
+      test(`${locale}: a tap on «${label}» closes the menu and scrolls to #${id}`, async ({
+        page,
+      }) => {
+        await page.goto(homePath(locale));
+        const button = page.getByRole("button", { name: openMenu });
+        const dialog = page.getByRole("dialog", { name: menuLabel });
+        await button.tap();
+        await dialog.getByRole("link", { name: label, exact: true }).tap();
 
-      await expect(menu(page)).toBeHidden();
-      await expect(openButton(page)).toHaveAttribute("aria-expanded", "false");
-      await expectUnderHeader(page, id, HEADER_H.mobile);
-    });
+        await expect(dialog).toBeHidden();
+        await expect(button).toHaveAttribute("aria-expanded", "false");
+        await expectUnderHeader(page, id, HEADER_H.mobile, homePath(locale));
+      });
+    }
   }
 });

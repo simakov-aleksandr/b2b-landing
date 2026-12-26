@@ -2,24 +2,24 @@
 import Button from "../components/Button.astro";
 import Grid from "../components/Grid.astro";
 import Header from "../components/Header.astro";
-import { ru } from "../i18n/ru";
+import { homePath } from "../i18n";
+import { en, notFound as t } from "../i18n/en";
 import Base from "../layouts/Base.astro";
 
 /**
  * The page for addresses that do not exist: Vercel serves 404.html with status
  * 404. One window tall, with the text in the middle of the frame (owner,
- * 2026-12-18). There is no artboard for it.
+ * 2026-12-18). In English whatever the address. There is no artboard for it.
  */
-const t = ru.notFound;
 const meta = {
-  locale: ru.meta.locale,
+  locale: en.meta.locale,
   title: t.metaTitle,
   description: t.text,
 };
 ---
 
 <Base meta={meta} canonical={false}>
-  <Header nav={false} />
+  <Header nav={false} locale="en" />
   <main>
     <Grid as="section" rows={3} aria-labelledby="not-found-title">
       <div class="screen flex min-h-svh flex-col items-center justify-center gap-16 text-center lg:gap-24">
@@ -29,7 +29,7 @@ const meta = {
         <p class="max-w-text-max text-balance text-ink-body type-lead-fluid">
           {t.text}
         </p>
-        <Button href="/" arrow={false}>
+        <Button href={homePath("en")} arrow={false}>
           {t.home}
         </Button>
       </div>

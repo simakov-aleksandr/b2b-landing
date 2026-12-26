@@ -1,5 +1,5 @@
 ---
-import { ru } from "../i18n/ru";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import Eyebrow from "./Eyebrow.astro";
 import Price from "./Price.astro";
@@ -12,7 +12,7 @@ import VehicleIcon from "./VehicleIcon.astro";
  * From 1024px the packages stand in the grid's three columns, their prices on
  * one line at the bottom; below, each is a row with the price on the right.
  */
-const t = ru.prices;
+const t = getCopy(Astro.currentLocale).prices;
 ---
 
 <AfterSceneSection id="prices" aria-labelledby="prices-title">

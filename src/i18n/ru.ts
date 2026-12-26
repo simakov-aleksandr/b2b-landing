@@ -1,11 +1,15 @@
 /**
  * Russian copy of the landing page, grouped by section. Markup never holds copy:
- * an English version will be a module of the same shape.
+ * `en` and `hu` are modules of the same shape (copy.ts).
  * Non-breaking spaces are written as \u00A0.
  */
 export const ru = {
   /** The name display of the first screen and the footer: decoration only. */
-  nameDisplay: "СИМАКОВ",
+  nameDisplay: {
+    text: "СИМАКОВ",
+    /** The width of the letters, in units of their font size. */
+    ratio: 4.9,
+  },
   /**
    * The page's head, written for search results and link previews: the service
    * and the place come first. Neither text is shown on the page.
@@ -21,8 +25,8 @@ export const ru = {
   /** The site's author, for the structured data. */
   person: {
     name: "Александр Симаков",
-    /** The name as the profiles write it. */
-    latinName: "Aleksandr Simakov",
+    /** The name in the other script; the profiles write it in Latin letters. */
+    alternateName: "Aleksandr Simakov",
     jobTitle: "Разработчик автоматизаций",
   },
   header: {
@@ -36,6 +40,8 @@ export const ru = {
       about: "Обо мне",
       contacts: "Контакты",
     },
+    /** Names the language switch. */
+    languageLabel: "Язык",
     menuLabel: "Меню",
     openMenu: "Открыть меню",
     closeMenu: "Закрыть меню",
@@ -48,8 +54,11 @@ export const ru = {
     portraitAlt: "Александр Симаков",
   },
   contactPair: {
-    telegram: "Написать в\u00A0Telegram",
-    booking: "Выбрать время звонка",
+    /** The primary button, then the secondary one. */
+    buttons: [
+      { to: "telegram", label: "Написать в\u00A0Telegram" },
+      { to: "booking", label: "Выбрать время звонка" },
+    ],
     caption:
       "Бесплатный звонок на\u00A030\u00A0минут, запись через Google Calendar.",
   },
@@ -274,7 +283,7 @@ export const ru = {
       label: "Доведение до\u00A0продакшена",
       price: "от\u00A01\u00A0500\u00A0€",
     },
-    cta: "Обсудить продукт в\u00A0Telegram",
+    cta: { to: "telegram", label: "Обсудить продукт в\u00A0Telegram" },
   },
   notDoing: {
     title: "Чем не\u00A0занимаюсь",
@@ -308,12 +317,5 @@ export const ru = {
     data: "Данные",
     dataText:
       "Сайт считает посещения через Vercel Web Analytics без\u00A0cookies. Запись на\u00A0звонок проходит через Google Calendar.",
-  },
-  /** The page for addresses that do not exist (404). */
-  notFound: {
-    metaTitle: "Страница не\u00A0найдена | Симаков",
-    title: "Такой страницы нет",
-    text: "Возможно, ссылка устарела. Об\u00A0услугах и\u00A0ценах рассказываю на\u00A0главной.",
-    home: "На\u00A0главную",
   },
 } as const;

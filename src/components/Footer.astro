@@ -1,6 +1,6 @@
 ---
-import { company, contacts, profiles } from "../config";
-import { ru } from "../i18n/ru";
+import { company, contactHref, contacts, profiles } from "../config";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import Arrow from "./Arrow.astro";
 import Eyebrow from "./Eyebrow.astro";
@@ -10,8 +10,15 @@ import Eyebrow from "./Eyebrow.astro";
  * company details and a note on data, in three columns from 1024px, two on
  * tablets and one on mobile; under them the name display in dark-name, from
  * frame line to frame line.
+ *
+ * From 1024px the footer keeps to the page rows (owner, 2026-12-26): it starts
+ * on one of the grid's lines, the three columns stand inside the first row and
+ * the name in the middle of the next, so no line crosses them. The lines are
+ * counted from the top of the page and the sections above end anywhere between
+ * them, so a script gives the About section the missing height. In a window
+ * too low for the texts to fit one row (under about 670px) they take two.
  */
-const t = ru.footer;
+const { footer: t, nameDisplay } = getCopy(Astro.currentLocale);
 
 const { postalCode, city, street } = company.address;
 const address = `${postalCode} ${city}, ${street}`;
@@ -21,89 +28,138 @@ const linkClass =
 ---
 
 <AfterSceneSection as="footer" id="contacts" tone="dark" space="footer">
-  <div class="flex flex-col gap-32 type-body-sm md:grid md:grid-cols-2 md:gap-x-(--col-gap) lg:grid-cols-3">
-    <div class="flex flex-col">
-      <Eyebrow as="h2" tone="dark" class="mb-8">
-        {t.contact}
-      </Eyebrow>
-      {/* role="list": Safari drops the list role of a list without bullets. */}
-      <ul role="list">
-        <li>
-          <a
-            href={contacts.telegram}
-            target="_blank"
-            rel="noopener"
-            class={linkClass}
-          >
-            {t.telegram}: {contacts.telegramHandle}
-          </a>
-        </li>
-        <li>
-          <a href={`mailto:${contacts.email}`} class={linkClass}>
-            {contacts.email}
-          </a>
-        </li>
-        <li class="flex flex-wrap items-center gap-x-12">
-          {Object.values(profiles).map(({ name, url }, i) => (
-            <>
-              {i > 0 && (
-                <span aria-hidden="true" class="text-line-cross">
-                  ·
-                </span>
-              )}
-              <a
-                href={url}
-                target="_blank"
-                rel="noopener"
-                class:list={[linkClass, "gap-6"]}
-              >
-                {name}
-                <Arrow size={14} />
-              </a>
-            </>
-          ))}
-        </li>
-      </ul>
-    </div>
-    <div class="flex flex-col gap-6 text-dark-muted">
-      <Eyebrow as="h2" tone="dark" class="mb-8">
-        {t.details}
-      </Eyebrow>
-      <p>{company.name}</p>
-      <p>{address}</p>
-      <p>
-        {t.registryNumber}: {company.registryNumber}
-      </p>
-      <p>
-        {t.taxNumber}: {company.taxNumber}
-      </p>
-    </div>
-    <div class="flex flex-col gap-6 text-dark-muted">
-      <Eyebrow as="h2" tone="dark" class="mb-8">
-        {t.data}
-      </Eyebrow>
-      <p>{t.dataText}</p>
+  <div class="texts" data-footer-texts>
+    <div class="flex flex-col gap-32 type-body-sm md:grid md:grid-cols-2 md:gap-x-(--col-gap) lg:grid-cols-3">
+      <div class="flex flex-col">
+        <Eyebrow as="h2" tone="dark" class="mb-8">
+          {t.contact}
+        </Eyebrow>
+        {/* role="list": Safari drops the list role of a list without bullets. */}
+        <ul role="list">
+          <li>
+            <a
+              href={contacts.telegram}
+              target="_blank"
+              rel="noopener"
+              class={linkClass}
+            >
+              {t.telegram}: {contacts.telegramHandle}
+            </a>
+          </li>
+          <li>
+            <a href={contactHref.email} class={linkClass}>
+              {contacts.email}
+            </a>
+          </li>
+          <li class="flex flex-wrap items-center gap-x-12">
+            {Object.values(profiles).map(({ name, url }, i) => (
+              <>
+                {i > 0 && (
+                  <span aria-hidden="true" class="text-line-cross">
+                    ·
+                  </span>
+                )}
+                <a
+                  href={url}
+                  target="_blank"
+                  rel="noopener"
+                  class:list={[linkClass, "gap-6"]}
+                >
+                  {name}
+                  <Arrow size={14} />
+                </a>
+              </>
+            ))}
+          </li>
+        </ul>
+      </div>
+      <div class="flex flex-col gap-6 text-dark-muted">
+        <Eyebrow as="h2" tone="dark" class="mb-8">
+          {t.details}
+        </Eyebrow>
+        <p>{company.name}</p>
+        <p>{address}</p>
+        <p>
+          {t.registryNumber}: {company.registryNumber}
+        </p>
+        <p>
+          {t.taxNumber}: {company.taxNumber}
+        </p>
+      </div>
+      <div class="flex flex-col gap-6 text-dark-muted">
+        <Eyebrow as="h2" tone="dark" class="mb-8">
+          {t.data}
+        </Eyebrow>
+        <p>{t.dataText}</p>
+      </div>
     </div>
   </div>
   <div
     class="name text-center whitespace-nowrap text-dark-name type-name-display"
+    style={`--name-letters: ${nameDisplay.ratio}`}
     aria-hidden="true"
+    data-footer-name
   >
-    <span class="block type-name-display">{ru.nameDisplay}</span>
+    <span class="block type-name-display">{nameDisplay.text}</span>
   </div>
 </AfterSceneSection>
+
+<script>
+  const footer = document.querySelector<HTMLElement>("#contacts");
+  const texts = document.querySelector<HTMLElement>("[data-footer-texts]");
+  const columns = texts?.firstElementChild;
+  const name = document.querySelector<HTMLElement>("[data-footer-name]");
+
+  if (footer && texts && columns && name) {
+    const root = document.documentElement;
+    const desktop = matchMedia("(width >= 1024px)");
+    /** The least room between the texts and the lines above and below them. */
+    const room = 12;
+    let snap = 0;
+
+    /**
+     * Sets --text-rows, the rows the texts need, and --footer-snap, the height
+     * the About section adds to bring the footer down to the next line.
+     */
+    const snapToRows = () => {
+      let next = 0;
+      if (desktop.matches) {
+        const firstLine = Number.parseFloat(
+          getComputedStyle(root).getPropertyValue("--spacing-header-h"),
+        );
+        const row = name.getBoundingClientRect().height;
+        const needed = columns.getBoundingClientRect().height + 2 * room;
+        texts.style.setProperty("--text-rows", `${Math.ceil(needed / row)}`);
+
+        const top = footer.getBoundingClientRect().top + window.scrollY - snap;
+        next = (row - ((top - firstLine) % row)) % row;
+      }
+      // Rounding errors must not start the observer again.
+      if (Math.abs(next - snap) < 0.1) return;
+      snap = next;
+      root.style.setProperty("--footer-snap", `${snap}px`);
+    };
+
+    // The page's height changes with the window, the fonts and the texts.
+    const observer = new ResizeObserver(snapToRows);
+    observer.observe(document.body);
+    observer.observe(columns);
+    desktop.addEventListener("change", snapToRows);
+  }
+</script>
 
 <style>
   @reference "../styles/global.css";
 
   /*
-   * From frame line to frame line. «СИМАКОВ» is 4.9 times as wide as its size
-   * (mobile), and the wider artboards leave a margin, 5.075 times; it is never
+   * From frame line to frame line. --name-letters is how many times as wide as
+   * its size the name is (mobile), 4.9 for «СИМАКОВ»; the wider artboards leave
+   * a margin, 5.075 for it; it is never
    * larger than name-display. The span carries the text style too, so its
    * letter-spacing follows its own size.
    */
   .name {
-    --name-ratio: 4.9;
+    --name-ratio: var(--name-letters);
 
     margin: --spacing(48) calc(var(--frame) - var(--pad-r)) 0
       calc(var(--frame) - var(--pad-l));
@@ -116,13 +172,29 @@ const linkClass =
 
   @media (width >= 768px) {
     .name {
-      --name-ratio: 5.075;
+      --name-ratio: calc(var(--name-letters) * 5.075 / 4.9);
     }
   }
 
   @media (width >= 1024px) {
+    .texts {
+      display: grid;
+      align-content: center;
+      height: calc(var(--text-rows, 1) * var(--page-row));
+    }
+
+    /* As tall as a page row, the capitals in its middle. */
     .name {
-      margin-top: calc(48px + 8 * var(--to-1280));
+      display: grid;
+      align-items: center;
+      height: var(--page-row);
+      margin-top: 0;
+    }
+
+    /* In a low window the name fits the row, as on the first screen. */
+    .name span {
+      font-size: min(1em, 100cqw / var(--name-ratio), var(--page-row) / 0.86);
+      text-box: trim-both cap alphabetic;
     }
   }
 </style>

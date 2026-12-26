@@ -1,6 +1,6 @@
 ---
-import { contacts } from "../config";
-import { ru } from "../i18n/ru";
+import { contactHref } from "../config";
+import { getCopy } from "../i18n";
 import AfterSceneSection from "./AfterSceneSection.astro";
 import Button from "./Button.astro";
 import Eyebrow from "./Eyebrow.astro";
@@ -9,7 +9,7 @@ import PriceRow from "./PriceRow.astro";
 
 /**
  * For founders (#product), on surface-gray: what I fix and where I have done
- * it, the audit and production work, and a Telegram button.
+ * it, the audit and production work, and a contact button.
  *
  * «Что исправляю и где уже делал» is a real table from 1024px, its columns on
  * the grid's columns. Below, the artboards draw one card per symptom with its
@@ -17,7 +17,7 @@ import PriceRow from "./PriceRow.astro";
  * one of the two is shown: the other is display: none and stays out of the
  * accessibility tree.
  */
-const t = ru.founders;
+const t = getCopy(Astro.currentLocale).founders;
 const cases = t.cases;
 
 /**
@@ -111,7 +111,7 @@ const headingClass = "pr-(--col-gap) pb-28 text-left align-bottom";
 
     {/* Full width on mobile, as wide as its text from 768px. */}
     <div class="flex flex-col md:items-start">
-      <Button href={contacts.telegram}>{t.cta}</Button>
+      <Button href={contactHref[t.cta.to]}>{t.cta.label}</Button>
     </div>
   </div>
 </AfterSceneSection>

@@ -1,0 +1,36 @@
+---
+import { homePath, localeNames, locales, type Locale } from "../i18n";
+
+/**
+ * The language switch: RU, EN, HU, the current one in ink and the others
+ * underlined. A link leads to the top of the page in that language.
+ */
+interface Props {
+  /** The page's language. */
+  locale: Locale;
+  /** Names the switch for screen readers. */
+  label: string;
+}
+
+const { locale, label } = Astro.props;
+---
+
+<nav aria-label={label} class="flex gap-12 bg-surface type-nav">
+  {locales.map((to) => (
+    <a
+      href={homePath(to)}
+      lang={to}
+      hreflang={to}
+      aria-current={to === locale ? "page" : undefined}
+      class:list={[
+        "inline-flex min-h-hit-min min-w-24 items-center justify-center uppercase",
+        to === locale
+          ? "text-ink no-underline"
+          : "text-ink-muted underline underline-offset-6 hover:text-ink",
+      ]}
+    >
+      <span aria-hidden="true">{to}</span>
+      <span class="sr-only">{localeNames[to]}</span>
+    </a>
+  ))}
+</nav>

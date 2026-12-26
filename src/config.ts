@@ -14,6 +14,15 @@ export const contacts = {
   email: "aleksandr@simakov.dev",
 } as const;
 
+/** Where a contact button leads: the copy names the link, each language its own. */
+export const contactHref = {
+  telegram: contacts.telegram,
+  booking: contacts.booking,
+  email: `mailto:${contacts.email}`,
+} as const;
+
+export type ContactLink = keyof typeof contactHref;
+
 /**
  * The owner's profiles on other sites, in the About section, the footer and the
  * structured data.
@@ -28,6 +37,8 @@ export const profiles = {
     url: "https://github.com/simakov-aleksandr",
   },
 } as const;
+
+export type ProfileName = keyof typeof profiles;
 
 /**
  * The Hungarian company that invoices clients. These details are public and
