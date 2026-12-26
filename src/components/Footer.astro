@@ -10,6 +10,11 @@ import Eyebrow from "./Eyebrow.astro";
  * company details and a note on data, in three columns from 1024px, two on
  * tablets and one on mobile; under them the name display in dark-name, from
  * frame line to frame line.
+ *
+ * From 1024px the name stands in the middle of a page row, between two of the
+ * grid's lines (owner, 2026-12-26). The lines are counted from the top of the
+ * page and the texts above end anywhere between them, so a script moves the
+ * name down to the next line; without it the name follows the texts.
  */
 const { footer: t, nameDisplay } = getCopy(Astro.currentLocale);
 
@@ -89,10 +94,41 @@ const linkClass =
     class="name text-center whitespace-nowrap text-dark-name type-name-display"
     style={`--name-letters: ${nameDisplay.ratio}`}
     aria-hidden="true"
+    data-footer-name
   >
     <span class="block type-name-display">{nameDisplay.text}</span>
   </div>
 </AfterSceneSection>
+
+<script>
+  const name = document.querySelector<HTMLElement>("[data-footer-name]");
+
+  if (name) {
+    const desktop = matchMedia("(width >= 1024px)");
+    let snap = 0;
+
+    /** Sets --snap, the way from the name's own place down to the next line. */
+    const snapToRow = () => {
+      let next = 0;
+      if (desktop.matches) {
+        const firstLine = Number.parseFloat(
+          getComputedStyle(name).getPropertyValue("--spacing-header-h"),
+        );
+        const { top, height: row } = name.getBoundingClientRect();
+        const past = (top + window.scrollY - snap - firstLine) % row;
+        next = (row - past) % row;
+      }
+      // Rounding errors must not start the observer again.
+      if (Math.abs(next - snap) < 0.1) return;
+      snap = next;
+      name.style.setProperty("--snap", `${snap}px`);
+    };
+
+    // The page's height changes with the window, the fonts and the texts.
+    new ResizeObserver(snapToRow).observe(document.body);
+    desktop.addEventListener("change", snapToRow);
+  }
+</script>
 
 <style>
   @reference "../styles/global.css";
@@ -123,8 +159,21 @@ const linkClass =
   }
 
   @media (width >= 1024px) {
+    /*
+     * As tall as a page row, the capitals in its middle. The row has room
+     * above them, so its line may come close under the texts.
+     */
     .name {
-      margin-top: calc(48px + 8 * var(--to-1280));
+      display: grid;
+      align-items: center;
+      height: var(--page-row);
+      margin-top: calc(8px + var(--snap, 0px));
+    }
+
+    /* In a low window the name fits the row, as on the first screen. */
+    .name span {
+      font-size: min(1em, 100cqw / var(--name-ratio), var(--page-row) / 0.86);
+      text-box: trim-both cap alphabetic;
     }
   }
 </style>
