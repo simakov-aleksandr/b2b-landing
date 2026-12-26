@@ -3,48 +3,59 @@ import { homePath, locales } from "../src/i18n";
 import { isDesktop } from "./viewport";
 
 /**
- * The footer's name display stands between two lines of the page grid,
- * whatever the height of the texts above it.
+ * The footer keeps to the page grid whatever the height of the sections above:
+ * it starts on a line, its texts stand inside the first row and the name
+ * inside the next, so no line crosses them.
  */
 const HEADER_H = 73;
 
-/** How far the name's top is from the nearest line, and its letters' overflow. */
-async function namePlace(page: Page) {
+async function footerPlace(page: Page) {
   return page.evaluate((header) => {
-    const name = document.querySelector("[data-footer-name]")!;
-    const { top, height } = name.getBoundingClientRect();
-    const past = (top + window.scrollY - header) % height;
     const row = Number.parseFloat(
       getComputedStyle(
         document.querySelector("footer .rows")!,
       ).backgroundSize.split(" ")[1]!,
     );
+    /** The place of an element in page rows: 2.5 is the middle of the third. */
+    const rows = (selector: string) => {
+      const { top, bottom } = document
+        .querySelector(selector)!
+        .getBoundingClientRect();
+      return [top, bottom].map((y) => (y + window.scrollY - header) / row) as [
+        number,
+        number,
+      ];
+    };
+    const [start] = rows("footer");
+    const first = Math.round(start);
+    const inside = ([top, bottom]: [number, number], index: number) =>
+      top > first + index && bottom < first + index + 1;
     return {
-      offLine: Math.round(Math.min(past, height - past)),
-      offRow: Math.round(height - row),
-      overflows: name.firstElementChild!.getBoundingClientRect().height > row,
+      startsOnLine: Math.abs(start - first) * row < 0.5,
+      textsInside: inside(rows("[data-footer-texts] > *"), 0),
+      nameInside: inside(rows("[data-footer-name] > *"), 1),
     };
   }, HEADER_H);
 }
 
-test.describe("footer name", () => {
+test.describe("footer", () => {
   test.skip(({ viewport }) => !isDesktop(viewport), "desktop only");
 
   for (const locale of locales) {
-    test(`${locale}: stands between two grid lines, also after a resize`, async ({
+    test(`${locale}: no grid line crosses the footer's texts, also after a resize`, async ({
       page,
     }) => {
       await page.goto(homePath(locale));
       for (const [width, height] of [
         [1440, 900],
         [1024, 768],
-        [1280, 620],
+        [1280, 720],
         [1920, 1080],
       ] as const) {
         await page.setViewportSize({ width, height });
         await expect
-          .poll(() => namePlace(page), { message: `at ${width}×${height}` })
-          .toEqual({ offLine: 0, offRow: 0, overflows: false });
+          .poll(() => footerPlace(page), { message: `at ${width}×${height}` })
+          .toEqual({ startsOnLine: true, textsInside: true, nameInside: true });
       }
     });
   }

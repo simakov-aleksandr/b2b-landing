@@ -18,7 +18,7 @@ import ContactPair from "./ContactPair.astro";
 const t = getCopy(Astro.currentLocale).about;
 ---
 
-<AfterSceneSection id="about" aria-labelledby="about-title">
+<AfterSceneSection id="about" space="last" aria-labelledby="about-title">
   <div class="flex flex-col gap-24 md:gap-28 lg:grid lg:grid-cols-3 lg:items-center lg:gap-x-(--col-gap)">
     <div class="photo">
       <Image

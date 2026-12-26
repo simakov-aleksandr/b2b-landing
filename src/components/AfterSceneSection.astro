@@ -27,10 +27,11 @@ type Props = HTMLAttributes<"section"> & {
   tone?: "light" | "gray" | "dark";
   /**
    * The padding above and below: `regular` for most sections, `how` (more
-   * room below, before the prices), `banner` (the dark banner's frame) and
-   * `footer`.
+   * room below, before the prices), `banner` (the dark banner's frame),
+   * `last` (About, which adds what the footer needs to start on a grid line)
+   * and `footer`.
    */
-  space?: "regular" | "how" | "banner" | "footer";
+  space?: "regular" | "how" | "banner" | "last" | "footer";
 };
 
 const {
@@ -67,7 +68,8 @@ const {
   }
 
   /* 390 → 768 (then held up to 1023) → 1024 → 1280 and wider. */
-  .space-regular {
+  .space-regular,
+  .space-last {
     --pad-top: calc(56px + 16 * var(--to-768));
     --pad-bottom: calc(80px - 8 * var(--to-768));
   }
@@ -114,9 +116,20 @@ const {
       --pad-bottom: var(--pad-top);
     }
 
+    /*
+     * --footer-snap, up to one page row, comes from the footer's script: half
+     * of it above and half below, so the content stays in the middle. The rest
+     * is 32px less than in a regular section, to make up for it.
+     */
+    .space-last {
+      --pad-top: calc(64px + 24 * var(--to-1280) + var(--footer-snap, 0px) / 2);
+      --pad-bottom: var(--pad-top);
+    }
+
+    /* Whole page rows, then a frame margin, as under the first screen. */
     .space-footer {
-      --pad-top: calc(80px + 16 * var(--to-1280));
-      --pad-bottom: 48px;
+      --pad-top: 0px;
+      --pad-bottom: calc(var(--frame) + 1px);
     }
   }
 </style>
